@@ -12,6 +12,10 @@ _Avoid_: User, account, family
 The meals a household has chosen for one calendar week, for a chosen number of people.
 _Avoid_: Meal plan, menu, schedule
 
+**Filter**:
+A measure the household weights when the app proposes week plans, such as deals, price or protein.
+_Avoid_: Criterion, preference, goal
+
 **Meal type**:
 Breakfast, lunch or dinner. A week plan covers only the meal types the household switched on for that week.
 _Avoid_: Course, category
@@ -28,9 +32,33 @@ _Avoid_: Meal, dish, food
 A recipe that ships with the app as part of its starting database.
 _Avoid_: Default recipe, built-in recipe
 
+**Household recipe**:
+A recipe the household added or made by copying a seed recipe.
+_Avoid_: Custom recipe, user recipe, own recipe
+
 **Ingredient**:
-A kind of food a recipe calls for, independent of brand, pack size or shop.
+A kind of food a recipe calls for, independent of brand, pack size or shop, as specific as a line on a paper shopping list.
 _Avoid_: Item, product, grocery
+
+**Ingredient catalogue**:
+The single flat list of all ingredients that every recipe points at.
+_Avoid_: Ingredient database, food list
+
+**Ingredient line**:
+One ingredient in one recipe, with its amount, unit and note.
+_Avoid_: Recipe item, ingredient entry
+
+**Alternative**:
+Another ingredient an ingredient line accepts in place of its default one.
+_Avoid_: Substitute, swap, replacement
+
+**Shopping measure**:
+The one measure an ingredient is bought and added up in: grams, millilitres or pieces.
+_Avoid_: Base unit, canonical unit
+
+**Staple**:
+An ingredient the household usually has at home, such as salt or oil.
+_Avoid_: Pantry item, basic
 
 **Shop**:
 A supermarket chain the household is willing to buy from, such as Lidl, Penny or Rohlik.
