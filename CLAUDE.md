@@ -1,6 +1,6 @@
 # Foodplanner
 
-A web app for one household to plan a week of meals and do one big shop, using current supermarket deals. See `GLOSSARY.md` for the vocabulary.
+A public static web app for planning a household's week of meals and doing one big shop, using current supermarket deals. There is no server: a visitor's week plans, shopping lists and household recipes live in their own browser (see `docs/adr/0001-public-static-site-without-a-server.md`). See `GLOSSARY.md` for the vocabulary.
 
 ## Ownership
 

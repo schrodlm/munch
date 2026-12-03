@@ -33,7 +33,7 @@ A recipe that ships with the app as part of its starting database.
 _Avoid_: Default recipe, built-in recipe
 
 **Household recipe**:
-A recipe the household added or made by copying a seed recipe.
+A recipe the household added or made by copying a seed recipe. It belongs to that household only and is not part of the public recipe set.
 _Avoid_: Custom recipe, user recipe, own recipe
 
 **Ingredient**:
