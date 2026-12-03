@@ -1,28 +1,32 @@
 # Foodplanner
 
-Planning a household's meals a week at a time so that one big shop covers the week, steered by what the household's shops have on sale.
+Planning a household's meals for up to a week at a time so that one big shop covers the plan, steered by what the household's shops have on sale.
 
 ## Language
 
 **Household**:
-The people who eat from one shared week plan and shop from one shared shopping list.
+The people who eat from one shared meal plan and shop from one shared shopping list.
 _Avoid_: User, account, family
 
-**Week plan**:
-The meals a household has chosen for one calendar week, for a chosen number of people.
-_Avoid_: Meal plan, menu, schedule
+**Meal plan**:
+The meals a household has chosen for one to seven days in a row from a chosen start date, for a chosen number of people.
+_Avoid_: Week plan, menu, schedule
 
 **Filter**:
-A measure the household weights when the app proposes week plans, such as deals, price or protein.
+A measure the household weights when the app proposes meal plans, such as deals, price or protein.
 _Avoid_: Criterion, preference, goal
 
 **Meal type**:
-Breakfast, lunch or dinner. A week plan covers only the meal types the household switched on for that week.
+Breakfast, lunch or dinner. A meal plan covers only the meal types the household switched on for that week.
 _Avoid_: Course, category
 
 **Meal slot**:
-One meal type on one day of a week plan, holding at most one recipe.
+One meal type on one day of a meal plan. It holds one or more recipes, or is marked as not cooking.
 _Avoid_: Cell, entry
+
+**Cooking**:
+One preparation of a recipe that feeds one or more meal slots, as with leftovers or meal prep.
+_Avoid_: Batch, portioning
 
 **Recipe**:
 A dish with its ingredients, amounts, servings and steps. A recipe is either seeded or added by the household.
@@ -73,5 +77,5 @@ A shop's time-limited reduced price on a product.
 _Avoid_: Action, akce, discount, offer, sale
 
 **Shopping list**:
-The merged ingredients, with total amounts, that a week plan needs bought.
+The merged ingredients, with total amounts, that a meal plan needs bought.
 _Avoid_: Basket, cart, grocery list
