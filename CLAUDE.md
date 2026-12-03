@@ -1,4 +1,4 @@
-# Foodplanner
+# munch
 
 A public static web app for planning a household's meals for up to a week and doing one big shop, using current supermarket deals. There is no server: a visitor's meal plans, shopping lists and household recipes live in their own browser (see `docs/adr/0001-public-static-site-without-a-server.md`). See `GLOSSARY.md` for the vocabulary.
 

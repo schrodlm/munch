@@ -1,6 +1,6 @@
 # A public static site without a server
 
-Foodplanner is a public static site: recipes, the ingredient catalogue and the current deals ship as data files, and a visitor's meal plans, shopping lists and household recipes live only in their own browser. We chose this over a private app with a backend and database on a home server because it costs nothing to host for any number of visitors, needs no accounts, and makes the app usable by anyone from the first release.
+munch is a public static site: recipes, the ingredient catalogue and the current deals ship as data files, and a visitor's meal plans, shopping lists and household recipes live only in their own browser. We chose this over a private app with a backend and database on a home server because it costs nothing to host for any number of visitors, needs no accounts, and makes the app usable by anyone from the first release.
 
 ## Considered Options
 

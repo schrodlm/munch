@@ -1,4 +1,4 @@
-# Foodplanner
+# munch
 
 Planning a household's meals for up to a week at a time so that one big shop covers the plan, steered by what the household's shops have on sale.
 
