@@ -17,7 +17,7 @@ A measure the household weights when the app proposes meal plans, such as deals,
 _Avoid_: Criterion, preference, goal
 
 **Meal type**:
-Breakfast, lunch or dinner. A meal plan covers only the meal types the household switched on for that week.
+Breakfast, lunch or dinner. A meal plan covers only the meal types the household switched on for that plan.
 _Avoid_: Course, category
 
 **Meal slot**:
