@@ -1,0 +1,69 @@
+# PROTOTYPE ingredient catalogue for the five trial recipes.
+# measure: what the ingredient is bought and added up in (g, ml or ks).
+# unit: the unit a cook reads it in (Kačka's rule).
+# per: how much of the measure one of each unit is. All values are drafts.
+# section: where it sits in a shop. staple: usually at home.
+
+# zelenina
+cibule:            {measure: g, unit: ks, per: {ks: 150}, section: zelenina}
+česnek:            {measure: g, unit: stroužky, per: {stroužky: 5}, section: zelenina}
+paprika:           {measure: g, unit: ks, per: {ks: 160}, section: zelenina}
+chilli paprička:   {measure: g, unit: ks, per: {ks: 15}, section: zelenina}
+cuketa:            {measure: g, unit: ks, per: {ks: 250}, section: zelenina}
+brokolice:         {measure: g, unit: ks, per: {ks: 400}, section: zelenina}
+jarní cibulka:     {measure: g, unit: svazek, per: {svazek: 100}, section: zelenina}
+zázvor:            {measure: g, unit: g, section: zelenina}
+galgán:            {measure: g, unit: g, section: zelenina}
+brambory:          {measure: g, unit: g, section: zelenina}
+fazolové klíčky:   {measure: g, unit: g, section: zelenina}
+petrželová nať:    {measure: g, unit: lžičky, per: {lžičky: 2}, section: zelenina}
+tymián:            {measure: g, unit: snítky, per: {snítky: 1}, section: zelenina}
+
+# maso a uzeniny
+mleté maso:        {measure: g, unit: g, section: maso}
+kuřecí prsa:       {measure: g, unit: g, section: maso}
+jehněčí maso na guláš: {measure: g, unit: g, section: maso}
+jehněčí kýta bez kosti: {measure: g, unit: g, section: maso}
+chorizo:           {measure: g, unit: ks, per: {ks: 60}, section: maso}
+
+# mléčné a vejce
+vejce:             {measure: ks, unit: ks, section: mléčné}
+plnotučné mléko:   {measure: ml, unit: ml, section: mléčné}
+máslo:             {measure: g, unit: g, section: mléčné}
+přepuštěné máslo:  {measure: g, unit: lžíce, per: {lžíce: 15}, section: mléčné}
+crème fraîche:     {measure: g, unit: g, section: mléčné}
+
+# konzervy
+loupaná rajčata v konzervě: {measure: g, unit: g, section: konzervy}
+červené fazole v konzervě:  {measure: g, unit: g, section: konzervy}
+kukuřice v konzervě:        {measure: g, unit: g, section: konzervy}
+rajčatový protlak:          {measure: g, unit: lžíce, per: {lžíce: 15}, section: konzervy}
+
+# trvanlivé
+hladká mouka:      {measure: g, unit: g, per: {lžíce: 10}, section: trvanlivé, staple: true}
+cukr:              {measure: g, unit: lžičky, per: {lžičky: 5}, section: trvanlivé, staple: true}
+kukuřičný škrob:   {measure: g, unit: lžíce, per: {lžíce: 10}, section: trvanlivé}
+kypřicí prášek:    {measure: g, unit: lžičky, per: {lžičky: 4}, section: trvanlivé}
+jedlá soda:        {measure: g, unit: lžičky, per: {lžičky: 5}, section: trvanlivé}
+čerstvé droždí:    {measure: g, unit: g, section: mléčné}
+rýže:              {measure: g, unit: g, section: trvanlivé}
+kešu ořechy:       {measure: g, unit: g, section: trvanlivé}
+kuřecí bujón:      {measure: ks, unit: kostky, per: {kostky: 1}, section: trvanlivé}
+hovězí vývar:      {measure: ml, unit: ml, section: trvanlivé}
+rostlinný olej:    {measure: ml, unit: lžíce, per: {lžíce: 15}, section: trvanlivé, staple: true}
+olivový olej:      {measure: ml, unit: lžíce, per: {lžíce: 15}, section: trvanlivé, staple: true}
+džem:              {measure: g, unit: g, section: trvanlivé}
+voda:              {measure: ml, unit: ml, section: doma, staple: true}
+
+# koření
+sůl:               {measure: g, unit: lžičky, per: {lžičky: 6, lžíce: 18, špetka: 0.5}, section: koření, staple: true}
+černý pepř:        {measure: g, unit: lžičky, per: {lžičky: 2}, section: koření, staple: true}
+římský kmín:       {measure: g, unit: lžičky, per: {lžičky: 2}, section: koření}
+kajenský pepř:     {measure: g, unit: lžičky, per: {lžičky: 2}, section: koření}
+mleté chilli:      {measure: g, unit: lžičky, per: {lžičky: 2}, section: koření}
+oregano:           {measure: g, unit: lžičky, per: {lžičky: 1}, section: koření}
+bobkový list:      {measure: g, unit: ks, per: {ks: 0.2}, section: koření}
+
+# pečivo
+bageta:            {measure: ks, unit: ks, section: pečivo}
+ciabatta:          {measure: ks, unit: ks, section: pečivo}
