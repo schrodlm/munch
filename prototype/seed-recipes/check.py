@@ -26,6 +26,7 @@ FORMS = {
     "snítky": ("snítka", "snítky", "snítek"),
     "kostky": ("kostka", "kostky", "kostek"),
     "plátky": ("plátek", "plátky", "plátků"),
+    "porce": ("porce", "porce", "porcí"),
     "svazek": ("svazek", "svazky", "svazků"),
     "špetka": ("špetka", "špetky", "špetek"),
     "minut": ("minuta", "minuty", "minut"),
@@ -79,16 +80,23 @@ def parse(path: pathlib.Path) -> dict:
         for option in options:
             modifiers, name, alias, quantity, note = option.groups()
             name = name.strip()
+            low, high, unit = amount(quantity)
+            if name.startswith("[[") and name.endswith("]]"):  # another recipe used as an ingredient
+                if unit != "porce":
+                    problems.append(f"{path.name}: linked recipe {name} needs an amount in 'porce'")
+                    continue
+                parsed.append({"name": name[2:-2], "low": low, "high": high, "unit": unit, "note": note,
+                               "optional": "?" in modifiers, "recipe": True})
+                continue
             if name not in CATALOGUE:
                 problems.append(f"{path.name}: '{name}' is not in the catalogue")
                 continue
-            low, high, unit = amount(quantity)
             entry = CATALOGUE[name]
             allowed = {entry["unit"], entry["measure"], *entry.get("per", {})}
             if low is not None and unit not in allowed:
                 problems.append(f"{path.name}: '{name}' is written in '{unit}', catalogue allows {sorted(allowed)}")
             parsed.append({"name": name, "low": low, "high": high, "unit": unit, "note": note,
-                           "optional": "?" in modifiers})
+                           "optional": "?" in modifiers, "recipe": False})
         if parsed:
             first = parsed[0]
             for other in parsed[1:]:
@@ -102,7 +110,7 @@ def parse(path: pathlib.Path) -> dict:
                 same[0][0]["high"] += first["high"]
             else:
                 lines.append(parsed)
-    text = GROUP.sub(lambda m: " nebo ".join((o.group(3) or o.group(2)).strip()
+    text = GROUP.sub(lambda m: " nebo ".join((o.group(3) or o.group(2)).strip(" []")
                                                for o in [SINGLE.match(m.group(0))] + list(SINGLE.finditer(m.group(6) or ""))), body)
     text = TIMER.sub(lambda m: f"{m.group(1).replace('-', '–')} {worded(m.group(2), amount(m.group(1) + '%')[1])}", text)
     steps = [s.strip().replace("\n", " ") for s in text.strip().split("\n\n") if s.strip()]
@@ -118,6 +126,10 @@ for title, recipe in recipes.items():
     for side in meta.get("sides", []):
         if side not in recipes or recipes[side]["meta"]["role"] != "příloha":
             problems.append(f"{recipe['file']}: side '{side}' is not a side recipe")
+    for line in recipe["lines"]:
+        for option in line:
+            if option["recipe"] and option["name"] not in recipes:
+                problems.append(f"{recipe['file']}: linked recipe '{option['name']}' does not exist")
     if meta.get("needs side") and not meta.get("sides"):
         problems.append(f"{recipe['file']}: needs a side but lists none")
     if meta["role"] == "příloha":
@@ -127,6 +139,8 @@ for title, recipe in recipes.items():
     for options in recipe["lines"]:
         first, rest = options[0], options[1:]
         text = f"  - {shown(first['low'], first['high'], first['unit'])} {first['name']}"
+        if first["recipe"]:
+            text += " → recept"
         if first["note"]:
             text += f" ({first['note']})"
         if rest:
@@ -146,23 +160,33 @@ for title, recipe in recipes.items():
 PEOPLE = 2
 totals: dict[str, Fraction] = {}
 unknown: set[str] = set()
+
+
+def buy(recipe: dict, servings: Fraction) -> None:
+    """Add what the recipe needs for that many servings, following links to other recipes."""
+    factor = servings / recipe["meta"]["servings"]
+    for options in recipe["lines"]:
+        line = options[0]
+        if line["optional"]:
+            continue
+        if line["recipe"]:
+            if line["name"] in recipes:
+                buy(recipes[line["name"]], line["high"] * factor)
+        elif line["high"] is None:
+            unknown.add(line["name"])
+        else:
+            value = to_measure(line["name"], line["high"] * factor, line["unit"], recipe["file"])
+            if value is not None:
+                totals[line["name"]] = totals.get(line["name"], 0) + value
+
+
 for title, recipe in recipes.items():
     meta = recipe["meta"]
     if meta["role"] == "příloha":
         continue
-    cooked = [recipe] + ([recipes[meta["sides"][0]]] if meta.get("needs side") else [])
-    for part in cooked:
-        factor = Fraction(PEOPLE, part["meta"]["servings"])
-        for options in part["lines"]:
-            line = options[0]
-            if line["optional"]:
-                continue
-            if line["high"] is None:
-                unknown.add(line["name"])
-                continue
-            value = to_measure(line["name"], line["high"] * factor, line["unit"], part["file"])
-            if value is not None:
-                totals[line["name"]] = totals.get(line["name"], 0) + value
+    buy(recipe, Fraction(PEOPLE))
+    if meta.get("needs side"):
+        buy(recipes[meta["sides"][0]], Fraction(PEOPLE))
 
 mains = sum(r["meta"]["role"] != "příloha" for r in recipes.values())
 print(f"\n=== Nákupní seznam: všech {mains} jídel pro {PEOPLE} osoby (horní mez rozsahů, bez volitelných) ===")
@@ -178,7 +202,7 @@ staples = sorted({n for n in list(totals) + list(unknown) if CATALOGUE[n].get("s
 print("  doma (nekupuje se): " + ", ".join(staples))
 print("  bez množství: " + ", ".join(sorted(n for n in unknown if not CATALOGUE[n].get("staple"))))
 
-used = {o["name"] for r in recipes.values() for line in r["lines"] for o in line}
+used = {o["name"] for r in recipes.values() for line in r["lines"] for o in line if not o["recipe"]}
 print(f"\n{len(recipes)} recipes, {len(used)} catalogue entries used, {len(CATALOGUE) - len(used & set(CATALOGUE))} unused")
 print(f"{len(problems)} problems")
 for problem in problems:
