@@ -25,6 +25,7 @@ FORMS = {
     "stroužky": ("stroužek", "stroužky", "stroužků"),
     "snítky": ("snítka", "snítky", "snítek"),
     "kostky": ("kostka", "kostky", "kostek"),
+    "plátky": ("plátek", "plátky", "plátků"),
     "svazek": ("svazek", "svazky", "svazků"),
     "špetka": ("špetka", "špetky", "špetek"),
     "minut": ("minuta", "minuty", "minut"),
@@ -163,7 +164,8 @@ for title, recipe in recipes.items():
             if value is not None:
                 totals[line["name"]] = totals.get(line["name"], 0) + value
 
-print(f"\n=== Nákupní seznam: všech 5 jídel pro {PEOPLE} osoby (horní mez rozsahů, bez volitelných) ===")
+mains = sum(r["meta"]["role"] != "příloha" for r in recipes.values())
+print(f"\n=== Nákupní seznam: všech {mains} jídel pro {PEOPLE} osoby (horní mez rozsahů, bez volitelných) ===")
 by_section: dict[str, list[str]] = {}
 for name, value in totals.items():
     entry = CATALOGUE[name]

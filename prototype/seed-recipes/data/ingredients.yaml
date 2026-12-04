@@ -1,4 +1,4 @@
-# PROTOTYPE ingredient catalogue for the five trial recipes.
+# PROTOTYPE ingredient catalogue for the trial recipes.
 # measure: what the ingredient is bought and added up in (g, ml or ks).
 # unit: the unit a cook reads it in (Kačka's rule).
 # per: how much of the measure one of each unit is. All values are drafts.
@@ -18,6 +18,13 @@ brambory:          {measure: g, unit: g, section: zelenina}
 fazolové klíčky:   {measure: g, unit: g, section: zelenina}
 petrželová nať:    {measure: g, unit: lžičky, per: {lžičky: 2}, section: zelenina}
 tymián:            {measure: g, unit: snítky, per: {snítky: 1}, section: zelenina}
+pažitka:           {measure: g, unit: lžíce, per: {lžíce: 3}, section: zelenina}
+růžičková kapusta: {measure: g, unit: ks, per: {ks: 15}, section: zelenina}
+hlávkové zelí:     {measure: g, unit: g, section: zelenina}
+
+# ovoce
+banán:             {measure: g, unit: ks, per: {ks: 120}, section: ovoce}
+jablko:            {measure: g, unit: ks, per: {ks: 180}, section: ovoce}
 
 # maso a uzeniny
 mleté maso:        {measure: g, unit: g, section: maso}
@@ -25,13 +32,18 @@ kuřecí prsa:       {measure: g, unit: g, section: maso}
 jehněčí maso na guláš: {measure: g, unit: g, section: maso}
 jehněčí kýta bez kosti: {measure: g, unit: g, section: maso}
 chorizo:           {measure: g, unit: ks, per: {ks: 60}, section: maso}
+slanina:           {measure: g, unit: plátky, per: {plátky: 15}, section: maso}
+kachní sádlo:      {measure: g, unit: lžíce, per: {lžíce: 13}, section: maso}
+husí sádlo:        {measure: g, unit: lžíce, per: {lžíce: 13}, section: maso}
 
 # mléčné a vejce
 vejce:             {measure: ks, unit: ks, section: mléčné}
-plnotučné mléko:   {measure: ml, unit: ml, section: mléčné}
-máslo:             {measure: g, unit: g, section: mléčné}
+mléko:             {measure: ml, unit: ml, section: mléčné}
+máslo:             {measure: g, unit: g, per: {lžíce: 15}, section: mléčné}
 přepuštěné máslo:  {measure: g, unit: lžíce, per: {lžíce: 15}, section: mléčné}
 crème fraîche:     {measure: g, unit: g, section: mléčné}
+zakysaná smetana:  {measure: g, unit: g, per: {lžíce: 20}, section: mléčné}
+tofu:              {measure: g, unit: g, section: mléčné}
 
 # konzervy
 loupaná rajčata v konzervě: {measure: g, unit: g, section: konzervy}
@@ -41,13 +53,18 @@ rajčatový protlak:          {measure: g, unit: lžíce, per: {lžíce: 15}, se
 
 # trvanlivé
 hladká mouka:      {measure: g, unit: g, per: {lžíce: 10}, section: trvanlivé, staple: true}
-cukr:              {measure: g, unit: lžičky, per: {lžičky: 5}, section: trvanlivé, staple: true}
+cukr:              {measure: g, unit: lžičky, per: {lžičky: 5, špetka: 0.5}, section: trvanlivé, staple: true}
 kukuřičný škrob:   {measure: g, unit: lžíce, per: {lžíce: 10}, section: trvanlivé}
 kypřicí prášek:    {measure: g, unit: lžičky, per: {lžičky: 4}, section: trvanlivé}
 jedlá soda:        {measure: g, unit: lžičky, per: {lžičky: 5}, section: trvanlivé}
 čerstvé droždí:    {measure: g, unit: g, section: mléčné}
 rýže:              {measure: g, unit: g, section: trvanlivé}
 kešu ořechy:       {measure: g, unit: g, section: trvanlivé}
+vlašské ořechy:    {measure: g, unit: g, section: trvanlivé}
+slunečnicová semínka: {measure: g, unit: g, section: trvanlivé}
+sušené meruňky:    {measure: g, unit: g, section: trvanlivé}
+ovesné vločky:     {measure: g, unit: g, section: trvanlivé}
+tmavý rum:         {measure: ml, unit: lžíce, per: {lžíce: 15}, section: nápoje}
 kuřecí bujón:      {measure: ks, unit: kostky, per: {kostky: 1}, section: trvanlivé}
 hovězí vývar:      {measure: ml, unit: ml, section: trvanlivé}
 rostlinný olej:    {measure: ml, unit: lžíce, per: {lžíce: 15}, section: trvanlivé, staple: true}
@@ -63,7 +80,11 @@ kajenský pepř:     {measure: g, unit: lžičky, per: {lžičky: 2}, section: k
 mleté chilli:      {measure: g, unit: lžičky, per: {lžičky: 2}, section: koření}
 oregano:           {measure: g, unit: lžičky, per: {lžičky: 1}, section: koření}
 bobkový list:      {measure: g, unit: ks, per: {ks: 0.2}, section: koření}
+kurkuma:           {measure: g, unit: lžičky, per: {lžičky: 3}, section: koření}
+kari koření:       {measure: g, unit: lžičky, per: {lžičky: 2}, section: koření}
+skořice:           {measure: g, unit: lžičky, per: {lžičky: 2.5}, section: koření}
 
 # pečivo
 bageta:            {measure: ks, unit: ks, section: pečivo}
 ciabatta:          {measure: ks, unit: ks, section: pečivo}
+macesy:            {measure: g, unit: ks, per: {ks: 30}, section: pečivo}
