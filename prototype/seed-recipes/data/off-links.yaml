@@ -1,0 +1,53 @@
+# PROTOTYPE: which Open Food Facts ingredient each catalogue entry is.
+# Lines marked "auto" matched on the Czech name; the rest were picked by hand.
+# "~" means Open Food Facts has no fitting entry.
+cibule: en:onion  # auto
+česnek: en:garlic  # auto
+paprika: en:bell-pepper
+chilli paprička: en:chili-pepper  # auto
+cuketa: en:courgette  # auto
+brokolice: en:broccoli  # auto
+jarní cibulka: en:spring-onion  # auto
+zázvor: en:ginger  # auto
+galgán: en:galangal
+brambory: en:potato
+fazolové klíčky: en:bean-sprouts
+petrželová nať: en:parsley
+tymián: en:thyme  # auto
+mleté maso: en:minced-beef
+kuřecí prsa: en:chicken-breast  # auto
+jehněčí maso na guláš: en:lamb-meat
+jehněčí kýta bez kosti: en:lamb-leg
+chorizo: en:chorizo
+vejce: en:egg  # auto
+plnotučné mléko: en:whole-milk  # auto
+máslo: en:butter  # auto
+přepuštěné máslo: en:clarified-butter  # auto
+crème fraîche: en:creme-fraiche
+loupaná rajčata v konzervě: en:peeled-tomatoes
+červené fazole v konzervě: en:kidney-bean
+kukuřice v konzervě: en:canned-corn
+rajčatový protlak: en:tomato-concentrate
+hladká mouka: en:wheat-flour
+cukr: en:sugar  # auto
+kukuřičný škrob: en:corn-starch  # auto
+kypřicí prášek: en:baking-powder
+jedlá soda: en:e500ii
+čerstvé droždí: en:fresh-yeast
+rýže: en:rice  # auto
+kešu ořechy: en:cashew-nuts  # auto
+kuřecí bujón: ~
+hovězí vývar: en:beef-broth  # auto
+rostlinný olej: en:vegetable-oil  # auto
+olivový olej: en:olive-oil  # auto
+džem: en:jam
+voda: en:water  # auto
+sůl: en:salt  # auto
+černý pepř: en:black-pepper
+římský kmín: en:cumin  # auto
+kajenský pepř: en:cayenne-pepper  # auto
+mleté chilli: en:chili-powder
+oregano: en:oregano  # auto
+bobkový list: en:bay-leaf  # auto
+bageta: en:baguette  # auto
+ciabatta: ~
