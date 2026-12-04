@@ -17,6 +17,28 @@ GROUP = re.compile(ONE + r"((?:/" + ONE + r")*)")
 SINGLE = re.compile(ONE)
 TIMER = re.compile(r"~\{([^}%]*)%?([^}]*)\}")
 problems: list[str] = []
+# Czech needs three forms of a unit word: for 1, for 2-4, and for 5 or more.
+# A fraction takes the middle form ("1/2 lžičky"). Units missing here never change.
+FORMS = {
+    "lžíce": ("lžíce", "lžíce", "lžic"),
+    "lžičky": ("lžička", "lžičky", "lžiček"),
+    "stroužky": ("stroužek", "stroužky", "stroužků"),
+    "snítky": ("snítka", "snítky", "snítek"),
+    "kostky": ("kostka", "kostky", "kostek"),
+    "svazek": ("svazek", "svazky", "svazků"),
+    "špetka": ("špetka", "špetky", "špetek"),
+    "minut": ("minuta", "minuty", "minut"),
+    "hodiny": ("hodina", "hodiny", "hodin"),
+}
+
+
+def worded(unit: str, quantity: Fraction) -> str:
+    if unit not in FORMS:
+        return unit
+    one, few, many = FORMS[unit]
+    if quantity.denominator != 1:
+        return few
+    return one if quantity == 1 else few if quantity < 5 else many
 
 
 def amount(text: str) -> tuple[Fraction | None, Fraction | None, str]:
@@ -32,7 +54,7 @@ def shown(low, high, unit) -> str:
     if low is None:
         return "podle chuti"
     text = str(low) if low == high else f"{low}–{high}"
-    return f"{text} {unit}".strip()
+    return f"{text} {worded(unit, high)}".strip()
 
 
 def to_measure(name: str, quantity: Fraction, unit: str, where: str) -> Fraction | None:
@@ -60,8 +82,10 @@ def parse(path: pathlib.Path) -> dict:
                 problems.append(f"{path.name}: '{name}' is not in the catalogue")
                 continue
             low, high, unit = amount(quantity)
-            if not parsed and low is not None and unit != CATALOGUE[name]["unit"]:
-                problems.append(f"{path.name}: '{name}' is written in '{unit}', catalogue says '{CATALOGUE[name]['unit']}'")
+            entry = CATALOGUE[name]
+            allowed = {entry["unit"], entry["measure"], *entry.get("per", {})}
+            if low is not None and unit not in allowed:
+                problems.append(f"{path.name}: '{name}' is written in '{unit}', catalogue allows {sorted(allowed)}")
             parsed.append({"name": name, "low": low, "high": high, "unit": unit, "note": note,
                            "optional": "?" in modifiers})
         if parsed:
@@ -69,11 +93,20 @@ def parse(path: pathlib.Path) -> dict:
             for other in parsed[1:]:
                 if other["low"] is None:
                     other.update(low=first["low"], high=first["high"], unit=first["unit"])
-            lines.append(parsed)
+            same = [l for l in lines if len(l) == 1 == len(parsed) and l[0]["name"] == first["name"]
+                    and l[0]["unit"] == first["unit"] and None not in (l[0]["low"], first["low"])
+                    and l[0]["optional"] == first["optional"]]
+            if same:  # the same ingredient used in two steps is one line for the cook
+                same[0][0]["low"] += first["low"]
+                same[0][0]["high"] += first["high"]
+            else:
+                lines.append(parsed)
     text = GROUP.sub(lambda m: " nebo ".join((o.group(3) or o.group(2)).strip()
                                                for o in [SINGLE.match(m.group(0))] + list(SINGLE.finditer(m.group(6) or ""))), body)
-    text = TIMER.sub(lambda m: f"{m.group(1).replace('-', '–')} {m.group(2)}", text)
+    text = TIMER.sub(lambda m: f"{m.group(1).replace('-', '–')} {worded(m.group(2), amount(m.group(1) + '%')[1])}", text)
     steps = [s.strip().replace("\n", " ") for s in text.strip().split("\n\n") if s.strip()]
+    # an ingredient shown under another name may open a sentence
+    steps = [re.sub(r"(^|[.!?] )(\w)", lambda m: m.group(1) + m.group(2).upper(), s) for s in steps]
     return {"meta": meta, "lines": lines, "steps": steps, "file": path.name}
 
 
