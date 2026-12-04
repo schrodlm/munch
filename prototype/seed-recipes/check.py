@@ -73,6 +73,14 @@ def to_measure(name: str, quantity: Fraction, unit: str, where: str) -> Fraction
 def parse(path: pathlib.Path) -> dict:
     _, front, body = path.read_text().split("---\n", 2)
     meta = yaml.safe_load(front)
+    sides = []
+    for side in meta.get("sides", []):  # sides are links, written like every other link to a recipe
+        if not (isinstance(side, str) and side.startswith("[[") and side.endswith("]]")):
+            problems.append(f"{path.name}: side {side!r} must be written as \"[[recipe name]]\"")
+            continue
+        sides.append(side[2:-2])
+    if "sides" in meta:
+        meta["sides"] = sides
     lines = []
     for match in GROUP.finditer(body):
         options = [SINGLE.match(match.group(0))] + list(SINGLE.finditer(match.group(6) or ""))
