@@ -1,0 +1,108 @@
+# PROTOTYPE: which food in the Ciqual 2025 table gives each ingredient's
+# nutrition values. Every code was picked by hand for the form the ingredient
+# is bought in. "stand-in" marks the nearest food when the exact one is missing.
+# "~" means the table has nothing close enough.
+cibule: 20034
+česnek: 11000
+paprika: 20041
+chilli paprička: 20151
+cuketa: 20020
+brokolice: 20057
+jarní cibulka: 11003
+zázvor: 11074
+galgán: ~
+brambory: 4008
+fazolové klíčky: 20183
+petrželová nať: 11014
+tymián: 11070
+pažitka: 11003
+růžičková kapusta: 20058
+hlávkové zelí: 20116
+rajče: 20385
+řapíkatý celer: 20023
+pórek: 20039
+zelený chřest: 20279
+bílý chřest: 20282
+žampiony: 20056
+lesní houby: 20010
+majoránka: 11034  # stand-in: dried, the table has no fresh marjoram
+rukola: 20217
+koriandr: 11094
+kerblík: 11002
+banán: 13005
+jablko: 13039
+mleté maso: 6254  # stand-in: beef with 15 % fat, Czech mince is often mixed with pork
+kuřecí prsa: 36017
+krevety: 10021
+jehněčí maso na guláš: 21504
+jehněčí kýta bez kosti: 21502
+chorizo: 30315
+slanina: 28720
+sušená šunka: 28812
+kachní sádlo: 16550
+husí sádlo: 16560
+vejce: 22000
+mléko: 19016
+máslo: 16400
+přepuštěné máslo: 16401
+crème fraîche: 19410
+zakysaná smetana: 19431
+tofu: 20904
+parmazán: 12120
+smetana ke šlehání: 19417
+hnědé fazole v konzervě: 20524  # stand-in: red kidney beans
+šproty v konzervě: 26034  # stand-in: sardines in oil
+loupaná rajčata v konzervě: 20137
+červené fazole v konzervě: 20524
+kukuřice v konzervě: 20066
+rajčatový protlak: 20068
+cizrna: 20516
+strouhanka: 7500
+sambal: 11112  # stand-in: harissa
+hladká mouka: 9436
+cukr: 31016
+kukuřičný škrob: 9510
+kypřicí prášek: 11046
+jedlá soda: 11507
+čerstvé droždí: 11010
+rýže: 9100
+kešu ořechy: 15054  # stand-in: roasted without salt, the table has no raw cashews
+vlašské ořechy: 15005
+slunečnicová semínka: 15011
+sušené meruňky: 13001
+ovesné vločky: 32140
+tmavý rum: 1004
+suché bílé víno: 5215
+kuřecí bujón: 11174
+hovězí vývar: 25930
+kuřecí vývar: 25947
+zeleninový vývar: 25948
+kulatozrnná rýže: 9100  # stand-in: white rice
+rýže arborio: 9100  # stand-in: white rice
+sušené hříbky: ~
+sušené švestky: 13042
+sušené mirabelky: 13042  # stand-in: prunes
+sójová omáčka: 11104
+sezamový olej: 17400
+citronová šťáva: 2028
+rostlinný olej: 17001
+olivový olej: 17270
+džem: 31024
+voda: 18066
+sůl: 11058
+černý pepř: 11015
+římský kmín: 11042
+kajenský pepř: 11088
+mleté chilli: 11088
+oregano: 11035
+bobkový list: 11053
+kurkuma: 11089
+kari koření: 11005
+skořice: 11025
+garam masala: ~
+muškátový oříšek: 11048
+šafrán: 11039
+bageta: 7001
+ciabatta: ~
+macesy: 7114
+pšeničné tortilly: 7815
