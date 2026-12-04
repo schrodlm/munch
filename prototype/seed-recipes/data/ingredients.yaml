@@ -25,6 +25,10 @@ rajče:             {measure: g, unit: ks, per: {ks: 150}, section: zelenina}
 řapíkatý celer:    {measure: g, unit: ks, per: {ks: 40}, section: zelenina}
 pórek:             {measure: g, unit: ks, per: {ks: 150}, section: zelenina}
 zelený chřest:     {measure: g, unit: g, section: zelenina}
+bílý chřest:       {measure: g, unit: g, section: zelenina}
+žampiony:          {measure: g, unit: g, section: zelenina}
+lesní houby:       {measure: g, unit: g, section: zelenina}
+majoránka:         {measure: g, unit: lžíce, per: {lžíce: 2}, section: zelenina}
 rukola:            {measure: g, unit: svazek, per: {svazek: 50}, section: zelenina}
 koriandr:          {measure: g, unit: lžíce, per: {lžíce: 3}, section: zelenina}
 kerblík:           {measure: g, unit: svazek, per: {svazek: 20}, section: zelenina}
@@ -41,6 +45,7 @@ jehněčí maso na guláš: {measure: g, unit: g, section: maso}
 jehněčí kýta bez kosti: {measure: g, unit: g, section: maso}
 chorizo:           {measure: g, unit: ks, per: {ks: 60}, section: maso}
 slanina:           {measure: g, unit: plátky, per: {plátky: 15}, section: maso}
+sušená šunka:      {measure: g, unit: plátky, per: {plátky: 15}, section: maso}
 kachní sádlo:      {measure: g, unit: lžíce, per: {lžíce: 13}, section: maso}
 husí sádlo:        {measure: g, unit: lžíce, per: {lžíce: 13}, section: maso}
 
@@ -53,14 +58,20 @@ crème fraîche:     {measure: g, unit: g, section: mléčné}
 zakysaná smetana:  {measure: g, unit: g, per: {lžíce: 20}, section: mléčné}
 tofu:              {measure: g, unit: g, section: mléčné}
 parmazán:          {measure: g, unit: g, section: mléčné}
+smetana ke šlehání: {measure: ml, unit: ml, section: mléčné}
 
 # konzervy
+hnědé fazole v konzervě: {measure: g, unit: g, section: konzervy}
+šproty v konzervě: {measure: g, unit: g, section: konzervy}
 loupaná rajčata v konzervě: {measure: g, unit: g, section: konzervy}
 červené fazole v konzervě:  {measure: g, unit: g, section: konzervy}
 kukuřice v konzervě:        {measure: g, unit: g, section: konzervy}
 rajčatový protlak:          {measure: g, unit: lžíce, per: {lžíce: 15}, section: konzervy}
 
 # trvanlivé
+cizrna:            {measure: g, unit: g, section: trvanlivé}
+strouhanka:        {measure: g, unit: lžíce, per: {lžíce: 8}, section: trvanlivé, staple: true}
+sambal:            {measure: g, unit: lžičky, per: {lžičky: 5}, section: trvanlivé}
 hladká mouka:      {measure: g, unit: g, per: {lžíce: 10}, section: trvanlivé, staple: true}
 cukr:              {measure: g, unit: lžičky, per: {lžičky: 5, špetka: 0.5}, section: trvanlivé, staple: true}
 kukuřičný škrob:   {measure: g, unit: lžíce, per: {lžíce: 10}, section: trvanlivé}
@@ -103,6 +114,8 @@ bobkový list:      {measure: g, unit: ks, per: {ks: 0.2}, section: koření}
 kurkuma:           {measure: g, unit: lžičky, per: {lžičky: 3}, section: koření}
 kari koření:       {measure: g, unit: lžičky, per: {lžičky: 2}, section: koření}
 skořice:           {measure: g, unit: lžičky, per: {lžičky: 2.5}, section: koření}
+garam masala:      {measure: g, unit: lžičky, per: {lžičky: 2}, section: koření}
+muškátový oříšek:  {measure: g, unit: špetka, per: {špetka: 0.3}, section: koření}
 šafrán:            {measure: g, unit: špetka, per: {špetka: 0.1}, section: koření}
 
 # pečivo

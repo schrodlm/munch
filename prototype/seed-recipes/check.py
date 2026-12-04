@@ -18,16 +18,17 @@ SINGLE = re.compile(ONE)
 TIMER = re.compile(r"~\{([^}%]*)%?([^}]*)\}")
 problems: list[str] = []
 # Czech needs three forms of a unit word: for 1, for 2-4, and for 5 or more.
-# A fraction takes the middle form ("1/2 lžičky"). Units missing here never change.
+# A fraction takes the fourth form if there is one ("1/2 svazku"), else the
+# middle one ("1/2 lžičky"). Units missing here never change.
 FORMS = {
     "lžíce": ("lžíce", "lžíce", "lžic"),
     "lžičky": ("lžička", "lžičky", "lžiček"),
-    "stroužky": ("stroužek", "stroužky", "stroužků"),
+    "stroužky": ("stroužek", "stroužky", "stroužků", "stroužku"),
     "snítky": ("snítka", "snítky", "snítek"),
     "kostky": ("kostka", "kostky", "kostek"),
-    "plátky": ("plátek", "plátky", "plátků"),
+    "plátky": ("plátek", "plátky", "plátků", "plátku"),
     "porce": ("porce", "porce", "porcí"),
-    "svazek": ("svazek", "svazky", "svazků"),
+    "svazek": ("svazek", "svazky", "svazků", "svazku"),
     "špetka": ("špetka", "špetky", "špetek"),
     "minut": ("minuta", "minuty", "minut"),
     "hodiny": ("hodina", "hodiny", "hodin"),
@@ -37,9 +38,9 @@ FORMS = {
 def worded(unit: str, quantity: Fraction) -> str:
     if unit not in FORMS:
         return unit
-    one, few, many = FORMS[unit]
+    one, few, many, *part = FORMS[unit]
     if quantity.denominator != 1:
-        return few
+        return part[0] if part else few
     return one if quantity == 1 else few if quantity < 5 else many
 
 
@@ -52,10 +53,16 @@ def amount(text: str) -> tuple[Fraction | None, Fraction | None, str]:
     return Fraction(low.strip()), Fraction((high or low).strip()), unit.strip()
 
 
+def plain(value: Fraction) -> str:
+    """5/2 -> '2 1/2'; 1/2 -> '1/2'; 3 -> '3'."""
+    whole, rest = divmod(value, 1)
+    return " ".join(str(part) for part in (whole, rest) if part)
+
+
 def shown(low, high, unit) -> str:
     if low is None:
         return "podle chuti"
-    text = str(low) if low == high else f"{low}–{high}"
+    text = plain(low) if low == high else f"{plain(low)}–{plain(high)}"
     return f"{text} {worded(unit, high)}".strip()
 
 
