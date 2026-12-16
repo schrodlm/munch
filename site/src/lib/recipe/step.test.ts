@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Problem } from './recipe';
+import type { Problem } from '../problem';
 import { parseStep } from './step';
 
 function read(text: string) {

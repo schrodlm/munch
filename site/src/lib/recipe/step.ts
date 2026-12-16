@@ -1,11 +1,11 @@
 import { Cursor, type Position } from './cursor';
+import type { Problem } from '../problem';
 import { linkedRecipeName } from './link';
 import type {
 	Amount,
 	IngredientOption,
 	IngredientPiece,
 	Piece,
-	Problem,
 	TimerPiece
 } from './recipe';
 

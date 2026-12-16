@@ -1,6 +1,7 @@
 import { isMap, isScalar, LineCounter, parseDocument } from 'yaml';
+import type { Problem } from '../problem';
 import { linkedRecipeName } from './link';
-import { MEAL_TYPES, ROLES, type Problem, type RecipeHeader } from './recipe';
+import { MEAL_TYPES, ROLES, type RecipeHeader } from './recipe';
 
 type Field = {
 	value: unknown;

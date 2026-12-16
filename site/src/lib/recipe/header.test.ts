@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseHeader } from './header';
-import type { Problem } from './recipe';
+import type { Problem } from '../problem';
 
 const REQUIRED = 'title: Rýže\nrole: příloha\nservings: 4';
 
