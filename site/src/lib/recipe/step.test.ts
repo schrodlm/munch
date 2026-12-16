@@ -112,4 +112,45 @@ describe('parseStep', () => {
 	it('counts the line of a problem inside a step of several lines', () => {
 		expect(read('První řádek.\nDruhý @sůl{x%g}.').problems).toMatchObject([{ line: 8, column: 12 }]);
 	});
+
+	describe('alternatives', () => {
+		it('gives an alternative with empty braces the amount of the first ingredient', () => {
+			const [piece] = read('@žampiony|Žampiony{250%g}/@lesní houby{}').pieces;
+
+			expect(piece).toMatchObject({
+				options: [
+					{ name: 'žampiony', amount: { low: 250, high: 250, unit: 'g' } },
+					{ name: 'lesní houby', amount: { low: 250, high: 250, unit: 'g' } }
+				]
+			});
+		});
+
+		it('keeps the own amount and note of an alternative that has them', () => {
+			const [piece] = read('@kapusta{15-20%ks}(vařená)/@hlávkové zelí{300%g}(vařené)').pieces;
+
+			expect(piece).toMatchObject({
+				options: [
+					{ name: 'kapusta', note: 'vařená' },
+					{ name: 'hlávkové zelí', amount: { low: 300, high: 300, unit: 'g' }, note: 'vařené' }
+				]
+			});
+		});
+
+		it('reports ? before an alternative', () => {
+			expect(read('@máslo{1%lžíce}/@?sádlo{}').problems).toEqual([
+				{
+					line: 7,
+					column: 17,
+					message: "'?' and '&' belong before the first ingredient, not before the alternative 'sádlo'"
+				}
+			]);
+		});
+
+		it('leaves a slash that no ingredient follows as text', () => {
+			expect(read('@máslo{}/olej').pieces).toMatchObject([
+				{ kind: 'ingredient' },
+				{ kind: 'text', value: '/olej' }
+			]);
+		});
+	});
 });
