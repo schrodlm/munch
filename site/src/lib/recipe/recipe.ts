@@ -1,3 +1,9 @@
+export const ROLES = ['kompletní jídlo', 'hlavní jídlo', 'příloha', 'polévka'] as const;
+export type Role = (typeof ROLES)[number];
+
+export const MEAL_TYPES = ['snídaně', 'oběd', 'večeře'] as const;
+export type MealType = (typeof MEAL_TYPES)[number];
+
 // A single value has low equal to high; a range such as "2-3" has them apart.
 export type Amount = {
 	low: number;
@@ -33,6 +39,24 @@ export type TimerPiece = {
 };
 
 export type Piece = TextPiece | IngredientPiece | TimerPiece;
+
+export type RecipeHeader = {
+	title: string;
+	role: Role;
+	mealTypes: MealType[];
+	servings: number;
+	timeMinutes: number | undefined;
+	activeTimeMinutes: number | undefined;
+	sides: string[];
+	needsSide: boolean;
+	keepsForDays: number | undefined;
+	storage: string | undefined;
+	cuisine: string | undefined;
+	note: string | undefined;
+	source: string | undefined;
+	sourceRevision: number | undefined;
+	licence: string | undefined;
+};
 
 export type Problem = {
 	line: number;
