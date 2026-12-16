@@ -110,6 +110,16 @@ describe('parseStep', () => {
 		]);
 	});
 
+	it('reports an amount of zero', () => {
+		expect(read('@sůl{0%g}').problems).toEqual([
+			{
+				line: 7,
+				column: 6,
+				message: 'an amount must be above zero; leave the braces empty for "to taste"'
+			}
+		]);
+	});
+
 	it('counts the line of a problem inside a step of several lines', () => {
 		expect(read('První řádek.\nDruhý @sůl{x%g}.').problems).toMatchObject([{ line: 8, column: 12 }]);
 	});
