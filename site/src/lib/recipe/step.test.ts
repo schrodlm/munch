@@ -209,4 +209,48 @@ describe('parseStep', () => {
 			expect(read('Pečte na ~180 °C.').pieces).toEqual([{ kind: 'text', value: 'Pečte na ~180 °C.' }]);
 		});
 	});
+
+	describe('standard Cooklang', () => {
+		it('reads a one-word ingredient without braces', () => {
+			expect(read('Přidejte @sůl a míchejte.').pieces).toMatchObject([
+				{ kind: 'text', value: 'Přidejte ' },
+				{ kind: 'ingredient', options: [{ name: 'sůl', amount: undefined }] },
+				{ kind: 'text', value: ' a míchejte.' }
+			]);
+		});
+
+		it('reports a link to a recipe written without braces', () => {
+			expect(read('Podávejte s @[[Rýže]].').problems).toEqual([
+				{
+					line: 7,
+					column: 13,
+					message: "a link to a recipe needs braces with an amount, such as '@[[Rýže]]{2%porce}'"
+				}
+			]);
+		});
+
+		it('keeps only the name of cookware, as text', () => {
+			expect(read('Dejte do #velký hrnec{} a na #pánev.').pieces).toEqual([
+				{ kind: 'text', value: 'Dejte do velký hrnec a na pánev.' }
+			]);
+		});
+
+		it('drops the name of a named timer', () => {
+			expect(read('~vejce{3%minuty}').pieces).toEqual([
+				{ kind: 'timer', amount: { low: 3, high: 3, unit: 'minuty' } }
+			]);
+		});
+
+		it('drops a comment that runs to the end of the line', () => {
+			expect(read('Vařte. -- poznámka autora\nPodávejte.').pieces).toEqual([
+				{ kind: 'text', value: 'Vařte.  Podávejte.' }
+			]);
+		});
+
+		it('leaves @, # and -- inside a word or a web address as text', () => {
+			const text = 'Vařte 10--15 minut, viz https://example.org/@kuchar/recept#krok nebo a@example.org.';
+
+			expect(read(text)).toEqual({ pieces: [{ kind: 'text', value: text }], problems: [] });
+		});
+	});
 });
