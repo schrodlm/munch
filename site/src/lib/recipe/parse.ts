@@ -1,5 +1,6 @@
+import type { Problem } from '../problem';
 import { parseHeader } from './header';
-import type { Problem, Recipe, Step } from './recipe';
+import type { Recipe, Step } from './recipe';
 import { parseStep } from './step';
 
 export type ParseResult = { ok: true; recipe: Recipe } | { ok: false; problems: Problem[] };

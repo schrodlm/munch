@@ -66,9 +66,3 @@ export type RecipeHeader = {
 export type Recipe = RecipeHeader & {
 	steps: Step[];
 };
-
-export type Problem = {
-	line: number;
-	column: number;
-	message: string;
-};
