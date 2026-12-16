@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import type { Problem } from './recipe';
+import { parseStep } from './step';
+
+function read(text: string) {
+	const problems: Problem[] = [];
+	const pieces = parseStep(text, 7, problems);
+	return { pieces, problems };
+}
+
+describe('parseStep', () => {
+	it('returns plain text as one text piece', () => {
+		expect(read('Vařte doměkka.').pieces).toEqual([{ kind: 'text', value: 'Vařte doměkka.' }]);
+	});
+
+	it('joins the lines of a step with a space', () => {
+		expect(read('První řádek.\nDruhý řádek.').pieces).toEqual([
+			{ kind: 'text', value: 'První řádek. Druhý řádek.' }
+		]);
+	});
+
+	it('reads an ingredient with its catalogue name, shown form, amount and note', () => {
+		const { pieces, problems } = read('Zalijte @cizrna|cizrnu{250%g}(sušená) vodou.');
+
+		expect(problems).toEqual([]);
+		expect(pieces).toEqual([
+			{ kind: 'text', value: 'Zalijte ' },
+			{
+				kind: 'ingredient',
+				options: [
+					{
+						name: 'cizrna',
+						shown: 'cizrnu',
+						amount: { low: 250, high: 250, unit: 'g' },
+						note: 'sušená'
+					}
+				],
+				optional: false,
+				reused: false
+			},
+			{ kind: 'text', value: ' vodou.' }
+		]);
+	});
+
+	it('leaves the amount out of an ingredient written with empty braces', () => {
+		const [piece] = read('@sůl{}').pieces;
+
+		expect(piece).toMatchObject({ options: [{ name: 'sůl', amount: undefined }] });
+	});
+
+	it.each([
+		['1/2', 0.5, 0.5],
+		['1 1/2', 1.5, 1.5],
+		['1.5', 1.5, 1.5],
+		['1,5', 1.5, 1.5],
+		['15-20', 15, 20],
+		['15–20', 15, 20]
+	])('reads the amount %s', (written, low, high) => {
+		const [piece] = read(`@mouka{${written}%g}`).pieces;
+
+		expect(piece).toMatchObject({ options: [{ amount: { low, high, unit: 'g' } }] });
+	});
+
+	it('marks an ingredient as optional after ? and as reused after &', () => {
+		const { pieces } = read('@?máslo|máslem{} a @&voda|vodou{100%ml}');
+
+		expect(pieces[0]).toMatchObject({ optional: true, reused: false });
+		expect(pieces[2]).toMatchObject({ optional: false, reused: true });
+	});
+
+	it('reports a missing closing brace where it was expected and reads on', () => {
+		const { pieces, problems } = read('Přidejte @cibule|cibuli{2%ks a @česnek{2%stroužky}.');
+
+		expect(problems).toEqual([
+			{ line: 7, column: 32, message: "expected '}' to close the amount of 'cibule'" }
+		]);
+		expect(pieces).toMatchObject([
+			{ kind: 'text', value: 'Přidejte @cibule|cibuli{2%ks a ' },
+			{ kind: 'ingredient', options: [{ name: 'česnek' }] },
+			{ kind: 'text', value: '.' }
+		]);
+	});
+
+	it('reports a note that is not closed', () => {
+		expect(read('@cibule{1%ks}(nahrubo').problems).toEqual([
+			{ line: 7, column: 22, message: "expected ')' to close the note of 'cibule'" }
+		]);
+	});
+
+	it('reports an ingredient without a name', () => {
+		expect(read('Přidejte @{2%ks}.').problems).toEqual([
+			{ line: 7, column: 10, message: "an ingredient needs a name before '{'" }
+		]);
+	});
+
+	it('reports an amount that is not a number', () => {
+		expect(read('@sůl{trochu%g}').problems).toEqual([
+			{
+				line: 7,
+				column: 6,
+				message: "'trochu' is not an amount; write a number, a fraction such as 1/2, or a range such as 2-3"
+			}
+		]);
+	});
+
+	it('reports a range that runs from more to less', () => {
+		expect(read('@vejce{3-2%ks}').problems).toEqual([
+			{ line: 7, column: 8, message: "the range '3-2' runs from more to less" }
+		]);
+	});
+
+	it('counts the line of a problem inside a step of several lines', () => {
+		expect(read('První řádek.\nDruhý @sůl{x%g}.').problems).toMatchObject([{ line: 8, column: 12 }]);
+	});
+});
