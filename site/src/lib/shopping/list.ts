@@ -47,6 +47,12 @@ export type ShoppingList = {
 	missingRecipes: string[];
 };
 
+// A line the household ticked off, with the amount it had then. No amount means the line had none.
+export type Tick = {
+	name: string;
+	amount: number | undefined;
+};
+
 type Total = {
 	ingredient: Ingredient;
 	amount: number;
@@ -245,4 +251,30 @@ function sectionRank(section: string): number {
 
 function compareByName(one: ShoppingLine, other: ShoppingLine): number {
 	return one.ingredient.name.localeCompare(other.ingredient.name, 'cs');
+}
+
+/** A line counts as ticked off while it needs no more than when it was ticked; a meal plan that grew reopens it. */
+export function isTicked(line: ShoppingLine, ticks: Tick[]): boolean {
+	const tick = ticks.find((each) => each.name === line.ingredient.name);
+	if (tick === undefined) {
+		return false;
+	}
+	if (line.amount === undefined) {
+		return true;
+	}
+	return tick.amount !== undefined && line.amount <= tick.amount;
+}
+
+export function openLines(lines: ShoppingLine[], ticks: Tick[]): ShoppingLine[] {
+	return lines.filter((line) => !isTicked(line, ticks));
+}
+
+/** Every ticked line of the list, section by section, what is usually at home last. */
+export function tickedLines(list: ShoppingList, ticks: Tick[]): ShoppingLine[] {
+	const ticked: ShoppingLine[] = [];
+	for (const section of list.sections) {
+		ticked.push(...section.lines.filter((line) => isTicked(line, ticks)));
+	}
+	ticked.push(...list.usuallyAtHome.filter((line) => isTicked(line, ticks)));
+	return ticked;
 }
