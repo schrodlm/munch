@@ -29,6 +29,7 @@ describe('parseStep', () => {
 				kind: 'ingredient',
 				options: [
 					{
+						target: 'ingredient',
 						name: 'cizrna',
 						shown: 'cizrnu',
 						amount: { low: 250, high: 250, unit: 'g' },
