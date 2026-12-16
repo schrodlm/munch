@@ -6,6 +6,7 @@ export type Amount = {
 };
 
 export type IngredientOption = {
+	target: 'ingredient' | 'recipe';
 	name: string;
 	shown: string | undefined;
 	// No amount means "to taste".
