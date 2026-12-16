@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Problem } from '../problem';
-import { convertsToMeasure, parseCatalogueSection } from './catalogue';
+import { convertsToMeasure, parseCatalogueSection, toMeasure } from './catalogue';
 
 function read(text: string) {
 	const problems: Problem[] = [];
@@ -104,5 +104,21 @@ describe('convertsToMeasure', () => {
 
 	it('does not convert a unit missing from per', () => {
 		expect(convertsToMeasure(onion, 'lžíce')).toBe(false);
+	});
+});
+
+describe('toMeasure', () => {
+	const onion = read('cibule: {measure: g, unit: ks, per: {ks: 150}}').ingredients[0];
+
+	it('keeps an amount already written in the measure', () => {
+		expect(toMeasure(onion, 300, 'g')).toBe(300);
+	});
+
+	it('multiplies an amount in a unit listed in per', () => {
+		expect(toMeasure(onion, 2, 'ks')).toBe(300);
+	});
+
+	it('gives nothing for a unit missing from per', () => {
+		expect(toMeasure(onion, 2, 'lžíce')).toBeUndefined();
 	});
 });
