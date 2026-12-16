@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Cooking, MealPlan, MealSlot } from '../plan/plan';
 import { buildSeedData, type SeedData } from '../seed/build';
-import { computeShoppingList, type ShoppingList } from './list';
+import {
+	computeShoppingList,
+	isTicked,
+	openLines,
+	tickedLines,
+	type ShoppingList
+} from './list';
 
 const CATALOGUE = {
 	'/c/zelenina.yaml': [
@@ -275,5 +281,37 @@ describe('computeShoppingList', () => {
 
 		expect(list.missingRecipes).toEqual(['Smazaný recept']);
 		expect(summary(list)).toEqual(['trvanlivé: rýže 150']);
+	});
+});
+
+describe('ticks', () => {
+	const seed = seedWith(recipeText('Guláš', 2, 'Nakrájejte @mrkev{200%g} a osolte @sůl|solí{}.'));
+	const list = computeShoppingList(planOf(2, cooking('Guláš')), seed);
+	const carrot = list.sections[0].lines[0];
+	const salt = list.usuallyAtHome[0];
+
+	it('counts a line as ticked while it needs no more than when it was ticked', () => {
+		expect(isTicked(carrot, [{ name: 'mrkev', amount: 200 }])).toBe(true);
+		expect(isTicked(carrot, [{ name: 'mrkev', amount: 500 }])).toBe(true);
+	});
+
+	it('reopens a line that needs more than when it was ticked', () => {
+		expect(isTicked(carrot, [{ name: 'mrkev', amount: 100 }])).toBe(false);
+	});
+
+	it('keeps a line without an amount ticked', () => {
+		expect(isTicked(salt, [{ name: 'sůl', amount: undefined }])).toBe(true);
+	});
+
+	it('does not count a line as ticked by the tick of another ingredient', () => {
+		expect(isTicked(carrot, [{ name: 'sůl', amount: undefined }])).toBe(false);
+	});
+
+	it('splits the lines of the list into open and ticked', () => {
+		const ticks = [{ name: 'mrkev', amount: 200 }];
+
+		expect(openLines(list.sections[0].lines, ticks)).toEqual([]);
+		expect(openLines(list.usuallyAtHome, ticks)).toEqual([salt]);
+		expect(tickedLines(list, ticks)).toEqual([carrot]);
 	});
 });
