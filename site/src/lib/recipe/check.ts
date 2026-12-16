@@ -1,8 +1,6 @@
 import { convertsToMeasure, type Ingredient } from '../catalogue/catalogue';
 import type { Problem } from '../problem';
-import type { IngredientOption, Recipe, Role } from './recipe';
-
-const SIDE_ROLE: Role = 'příloha';
+import { SIDE_ROLE, type IngredientOption, type Recipe } from './recipe';
 
 type PlacedOption = {
 	line: number;
