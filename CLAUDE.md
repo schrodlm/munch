@@ -21,6 +21,10 @@ In these areas I make the decisions and the full Architect loop runs:
 
 Everything else, screens and styling included, is delegated unless I say otherwise.
 
+## Checks
+
+`npm run check` (types) and `npm test` (tests, which also read every seed recipe and the whole ingredient catalogue) run inside `site/`. CI runs both and the build on every pull request and every push to `main`. The same two run before each commit once the hook is installed, which is done once per clone with `npm --prefix site run hooks`.
+
 ## Agent skills
 
 ### Issue tracker

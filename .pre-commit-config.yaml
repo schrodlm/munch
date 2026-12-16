@@ -1,0 +1,25 @@
+# Commit hooks, run by prek (https://github.com/j178/prek), which is installed with the site's packages.
+# Setup, once per clone: npm --prefix site run hooks
+# Run by hand: npm --prefix site exec prek -- run --all-files
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+
+  - repo: local
+    hooks:
+      # Not filtered by file type: a recipe or a catalogue file can break the tests too.
+      - id: site-check
+        name: type check
+        entry: npm --prefix site run check
+        language: system
+        pass_filenames: false
+
+      - id: site-test
+        name: tests and seed data
+        entry: npm --prefix site test
+        language: system
+        pass_filenames: false
