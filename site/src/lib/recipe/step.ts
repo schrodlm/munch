@@ -67,12 +67,28 @@ function readIngredient(cursor: Cursor, problems: Problem[]): IngredientPiece | 
 	if (first === undefined) {
 		return undefined;
 	}
-	return {
-		kind: 'ingredient',
-		options: [first.option],
-		optional: first.optional,
-		reused: first.reused
-	};
+	const options = [first.option];
+
+	while (cursor.startsWith('/@')) {
+		cursor.skip('/');
+		const position = cursor.position();
+		const alternative = readOption(cursor, problems);
+		if (alternative === undefined) {
+			return undefined;
+		}
+		if (alternative.optional || alternative.reused) {
+			problems.push({
+				...position,
+				message: `'?' and '&' belong before the first ingredient, not before the alternative '${alternative.option.name}'`
+			});
+		}
+		// An alternative written with empty braces takes the amount of the first ingredient.
+		options.push({
+			...alternative.option,
+			amount: alternative.option.amount ?? first.option.amount
+		});
+	}
+	return { kind: 'ingredient', options, optional: first.optional, reused: first.reused };
 }
 
 function readOption(cursor: Cursor, problems: Problem[]): MarkedOption | undefined {
