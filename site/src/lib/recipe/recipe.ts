@@ -40,6 +40,11 @@ export type TimerPiece = {
 
 export type Piece = TextPiece | IngredientPiece | TimerPiece;
 
+export type Step = {
+	line: number;
+	pieces: Piece[];
+};
+
 export type RecipeHeader = {
 	title: string;
 	role: Role;
@@ -56,6 +61,10 @@ export type RecipeHeader = {
 	source: string | undefined;
 	sourceRevision: number | undefined;
 	licence: string | undefined;
+};
+
+export type Recipe = RecipeHeader & {
+	steps: Step[];
 };
 
 export type Problem = {
