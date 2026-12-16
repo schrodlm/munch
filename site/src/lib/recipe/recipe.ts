@@ -27,7 +27,12 @@ export type IngredientPiece = {
 	reused: boolean;
 };
 
-export type Piece = TextPiece | IngredientPiece;
+export type TimerPiece = {
+	kind: 'timer';
+	amount: Amount;
+};
+
+export type Piece = TextPiece | IngredientPiece | TimerPiece;
 
 export type Problem = {
 	line: number;
