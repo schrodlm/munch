@@ -186,4 +186,27 @@ describe('parseStep', () => {
 			]);
 		});
 	});
+
+	describe('timers', () => {
+		it('reads a timer with a range', () => {
+			expect(read('Vařte ~{10-15%minut}.').pieces[1]).toEqual({
+				kind: 'timer',
+				amount: { low: 10, high: 15, unit: 'minut' }
+			});
+		});
+
+		it('reports a timer without a unit', () => {
+			expect(read('Vařte ~{10}.').problems).toEqual([
+				{ line: 7, column: 9, message: "a timer needs a time and a unit, such as '~{10%minut}'" }
+			]);
+		});
+
+		it('reports a timer whose time is not a number once', () => {
+			expect(read('Vařte ~{dlouho%minut}.').problems).toMatchObject([{ line: 7, column: 9 }]);
+		});
+
+		it('leaves a tilde that no braces follow as text', () => {
+			expect(read('Pečte na ~180 °C.').pieces).toEqual([{ kind: 'text', value: 'Pečte na ~180 °C.' }]);
+		});
+	});
 });
