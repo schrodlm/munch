@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { addCooking, emptyPlan, setFeeds, setNotCooking } from './edit';
 import {
+	cookingsIn,
+	coveredMealTypes,
 	coversSlot,
+	feedsSlot,
+	notCookingNote,
+	slotsForLeftovers,
+	slotsOf,
 	isNotCooking,
 	peopleIn,
 	servingsOf,
@@ -81,5 +88,61 @@ describe('servingsOf', () => {
 		const eatingOut = plan({ notCooking: [{ slot: TUESDAY_LUNCH, note: '' }] });
 
 		expect(servingsOf(eatingOut, cooking([MONDAY_LUNCH, TUESDAY_LUNCH]))).toBe(2);
+	});
+});
+
+describe('slotsOf', () => {
+	it('lists the covered meal types of every day in the order of the day, however they were switched on', () => {
+		const twoDays = plan({ days: 2, mealTypes: ['večeře', 'snídaně'] });
+
+		expect(coveredMealTypes(twoDays)).toEqual(['snídaně', 'večeře']);
+		expect(slotsOf(twoDays)).toEqual([
+			{ day: 0, mealType: 'snídaně' },
+			{ day: 0, mealType: 'večeře' },
+			{ day: 1, mealType: 'snídaně' },
+			{ day: 1, mealType: 'večeře' }
+		]);
+	});
+});
+
+describe('cookingsIn', () => {
+	it('lists the cookings of a slot, those cooked for it before those it eats the rest of', () => {
+		const threeDays = emptyPlan('2026-12-21');
+		const curry = addCooking(threeDays, 'Kari', MONDAY_LUNCH);
+		addCooking(threeDays, 'Polévka', MONDAY_DINNER);
+		setFeeds(curry, MONDAY_DINNER, true);
+
+		expect(cookingsIn(threeDays, MONDAY_DINNER).map((each) => each.recipe)).toEqual(['Polévka', 'Kari']);
+		expect(feedsSlot(curry, MONDAY_DINNER)).toBe(true);
+		expect(feedsSlot(curry, TUESDAY_LUNCH)).toBe(false);
+	});
+});
+
+describe('slotsForLeftovers', () => {
+	it('offers the later slots within the days the food keeps', () => {
+		const threeDays = emptyPlan('2026-12-21');
+		const curry = addCooking(threeDays, 'Kari', MONDAY_DINNER);
+
+		expect(slotsForLeftovers(threeDays, curry, 2)).toEqual([
+			{ day: 1, mealType: 'oběd' },
+			{ day: 1, mealType: 'večeře' }
+		]);
+	});
+
+	it('leaves out the slots before the cooking and those marked as not cooking', () => {
+		const threeDays = emptyPlan('2026-12-21');
+		const curry = addCooking(threeDays, 'Kari', MONDAY_DINNER);
+		setNotCooking(threeDays, TUESDAY_LUNCH, true);
+
+		expect(slotsForLeftovers(threeDays, curry, 2)).toEqual([{ day: 1, mealType: 'večeře' }]);
+	});
+});
+
+describe('notCookingNote', () => {
+	it('gives the note of a slot marked as not cooking and nothing for any other', () => {
+		const eatingOut = plan({ notCooking: [{ slot: MONDAY_LUNCH, note: 'restaurace' }] });
+
+		expect(notCookingNote(eatingOut, MONDAY_LUNCH)).toBe('restaurace');
+		expect(notCookingNote(eatingOut, MONDAY_DINNER)).toBeUndefined();
 	});
 });
