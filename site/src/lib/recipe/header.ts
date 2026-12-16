@@ -1,5 +1,6 @@
 import { isMap, isScalar, LineCounter, parseDocument } from 'yaml';
 import type { Problem } from '../problem';
+import { reportYamlErrors } from '../yaml-problems';
 import { linkedRecipeName } from './link';
 import { MEAL_TYPES, ROLES, type RecipeHeader } from './recipe';
 
@@ -170,12 +171,7 @@ export function parseHeader(
 	const lineCounter = new LineCounter();
 	const document = parseDocument(text, { lineCounter });
 	if (document.errors.length > 0) {
-		for (const error of document.errors) {
-			const start = lineCounter.linePos(error.pos[0]);
-			// The library ends its message with a position counted inside the header, not inside the file.
-			const message = error.message.split(' at line ')[0];
-			problems.push({ line: firstLine + start.line - 1, column: start.col, message });
-		}
+		reportYamlErrors(document.errors, lineCounter, firstLine, problems);
 		return undefined;
 	}
 
