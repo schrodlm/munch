@@ -3,6 +3,7 @@ import type { Problem } from '../problem';
 import { checkRecipe } from '../recipe/check';
 import { parseRecipe } from '../recipe/parse';
 import type { Recipe } from '../recipe/recipe';
+import { slugOf } from '../recipe/slug';
 
 export type SeedData = {
 	recipes: Map<string, Recipe>;
@@ -62,12 +63,16 @@ export function buildSeedData(
 			continue;
 		}
 		const recipe = result.recipe;
-		const earlier = recipeFiles.find((other) => other.recipe.title === recipe.title);
-		if (earlier === undefined) {
+		// The web address of a recipe is made from its title, so two titles may not come out the same.
+		const earlier = recipeFiles.find((other) => slugOf(other.recipe.title) === slugOf(recipe.title));
+		if (slugOf(recipe.title) === '') {
+			const message = `the title '${recipe.title}' has no letter or digit to make a web address from`;
+			addFileProblems(all, file, [{ line: 1, column: 1, message }]);
+		} else if (earlier === undefined) {
 			recipes.set(recipe.title, recipe);
 			recipeFiles.push({ file, recipe });
 		} else {
-			const message = `the title '${recipe.title}' is already used by ${earlier.file}`;
+			const message = `the title '${recipe.title}' gives the same web address as '${earlier.recipe.title}' in ${earlier.file}`;
 			addFileProblems(all, file, [{ line: 1, column: 1, message }]);
 		}
 	}
