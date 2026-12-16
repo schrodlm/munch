@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { addCooking, emptyPlan, setNotCooking, setPeopleIn } from '../plan/edit';
+import { readSaved, writeSaved, type Saved } from './storage';
+
+// What was saved, as loose JSON: the cases below break the typed shape on purpose.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SavedJson = Record<string, any>;
+
+function saved(): Saved {
+	const plan = emptyPlan('2026-12-21');
+	const curry = addCooking(plan, 'Kari', { day: 0, mealType: 'oběd' });
+	curry.chosenAlternatives = { rýže: 'kuskus' };
+	curry.optionalOn = ['máslo'];
+	addCooking(plan, 'Polévka', { day: 0, mealType: 'večeře' });
+	setNotCooking(plan, { day: 1, mealType: 'večeře' }, true);
+	setPeopleIn(plan, { day: 2, mealType: 'oběd' }, 4);
+	return {
+		plan,
+		ticks: [
+			{ name: 'cibule', amount: 300 },
+			{ name: 'sůl', amount: undefined }
+		],
+		extras: [{ id: '1', text: 'toaletní papír', ticked: false }]
+	};
+}
+
+function changed(change: (value: SavedJson) => void): string {
+	const value: SavedJson = JSON.parse(writeSaved(saved()));
+	change(value);
+	return JSON.stringify(value);
+}
+
+describe('readSaved', () => {
+	it('reads back what was written', () => {
+		expect(readSaved(writeSaved(saved()))).toEqual(saved());
+	});
+
+	it('gives nothing when nothing was saved', () => {
+		expect(readSaved(null)).toBeUndefined();
+	});
+
+	it('gives nothing for text that is not JSON', () => {
+		expect(readSaved('{"version": 1,')).toBeUndefined();
+	});
+
+	it.each<[string, (value: SavedJson) => void]>([
+		['another version', (value) => (value.version = 0)],
+		['no plan', (value) => delete value.plan],
+		['eight days', (value) => (value.plan.days = 8)],
+		['six people', (value) => (value.plan.people = 6)],
+		['an unknown meal type', (value) => value.plan.mealTypes.push('svačina')],
+		['a cooking that feeds no slot', (value) => (value.plan.cookings[0].feeds = [])],
+		['a slot on a day past the last', (value) => (value.plan.cookings[0].feeds[0].day = 7)],
+		['a cooking without a recipe', (value) => delete value.plan.cookings[0].recipe],
+		['an id that is not a whole number', (value) => (value.plan.cookings[0].id = 'a')],
+		['two cookings with one id', (value) => (value.plan.cookings[1].id = value.plan.cookings[0].id)],
+		['a picked alternative that is not text', (value) => (value.plan.cookings[0].chosenAlternatives.rýže = 5)],
+		['an optional ingredient that is not text', (value) => value.plan.cookings[0].optionalOn.push(5)],
+		['a slot with six people', (value) => (value.plan.peopleOverrides[0].people = 6)],
+		['a not cooking entry without a note', (value) => delete value.plan.notCooking[0].note],
+		['a tick without a name', (value) => delete value.ticks[0].name],
+		['a tick whose amount is text', (value) => (value.ticks[0].amount = '300')],
+		['an extra item without text', (value) => delete value.extras[0].text]
+	])('gives nothing for saved data with %s', (_what, change) => {
+		expect(readSaved(changed(change))).toBeUndefined();
+	});
+});
