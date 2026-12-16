@@ -1,6 +1,8 @@
 export const ROLES = ['kompletní jídlo', 'hlavní jídlo', 'příloha', 'polévka'] as const;
 export type Role = (typeof ROLES)[number];
 
+export const SIDE_ROLE: Role = 'příloha';
+
 export const MEAL_TYPES = ['snídaně', 'oběd', 'večeře'] as const;
 export type MealType = (typeof MEAL_TYPES)[number];
 
