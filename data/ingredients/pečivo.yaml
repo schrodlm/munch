@@ -1,0 +1,4 @@
+bageta:            {measure: ks, unit: ks}
+ciabatta:          {measure: ks, unit: ks}
+macesy:            {measure: g, unit: ks, per: {ks: 30}}
+pšeničné tortilly: {measure: ks, unit: ks}

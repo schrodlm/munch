@@ -1,0 +1,27 @@
+cibule:            {measure: g, unit: ks, per: {ks: 150}}
+česnek:            {measure: g, unit: stroužky, per: {stroužky: 5}}
+paprika:           {measure: g, unit: ks, per: {ks: 160}}
+chilli paprička:   {measure: g, unit: ks, per: {ks: 15}}
+cuketa:            {measure: g, unit: ks, per: {ks: 250}}
+brokolice:         {measure: g, unit: ks, per: {ks: 400}}
+jarní cibulka:     {measure: g, unit: svazek, per: {svazek: 100}}
+zázvor:            {measure: g, unit: g}
+galgán:            {measure: g, unit: g}
+brambory:          {measure: g, unit: g}
+fazolové klíčky:   {measure: g, unit: g}
+petrželová nať:    {measure: g, unit: lžičky, per: {lžičky: 2, lžíce: 6}}
+tymián:            {measure: g, unit: snítky, per: {snítky: 1}}
+pažitka:           {measure: g, unit: lžíce, per: {lžíce: 3}}
+růžičková kapusta: {measure: g, unit: ks, per: {ks: 15}}
+hlávkové zelí:     {measure: g, unit: g}
+rajče:             {measure: g, unit: ks, per: {ks: 150}}
+řapíkatý celer:    {measure: g, unit: ks, per: {ks: 40}}
+pórek:             {measure: g, unit: ks, per: {ks: 150}}
+zelený chřest:     {measure: g, unit: g}
+bílý chřest:       {measure: g, unit: g}
+žampiony:          {measure: g, unit: g}
+lesní houby:       {measure: g, unit: g}
+majoránka:         {measure: g, unit: lžíce, per: {lžíce: 2}}
+rukola:            {measure: g, unit: svazek, per: {svazek: 50}}
+koriandr:          {measure: g, unit: lžíce, per: {lžíce: 3}}
+kerblík:           {measure: g, unit: svazek, per: {svazek: 20}}
