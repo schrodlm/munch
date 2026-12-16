@@ -1,6 +1,8 @@
 import { Cursor, type Position } from './cursor';
+import { linkedRecipeName } from './link';
 import type { Amount, IngredientOption, IngredientPiece, Piece, Problem } from './recipe';
 
+const RECIPE_UNIT = 'porce';
 // A name or an amount never holds these, so meeting one means that its closing bracket is missing.
 const NEVER_INSIDE = '@#~{\n';
 
@@ -8,6 +10,7 @@ type MarkedOption = {
 	option: IngredientOption;
 	optional: boolean;
 	reused: boolean;
+	amountPosition: Position;
 };
 
 type Braces = {
@@ -68,6 +71,7 @@ function readIngredient(cursor: Cursor, problems: Problem[]): IngredientPiece | 
 		return undefined;
 	}
 	const options = [first.option];
+	const amountPositions = [first.amountPosition];
 
 	while (cursor.startsWith('/@')) {
 		cursor.skip('/');
@@ -87,7 +91,17 @@ function readIngredient(cursor: Cursor, problems: Problem[]): IngredientPiece | 
 			...alternative.option,
 			amount: alternative.option.amount ?? first.option.amount
 		});
+		amountPositions.push(alternative.amountPosition);
 	}
+
+	options.forEach((option, index) => {
+		if (option.target === 'recipe' && option.amount?.unit !== RECIPE_UNIT) {
+			problems.push({
+				...amountPositions[index],
+				message: `the linked recipe '${option.name}' needs an amount in '${RECIPE_UNIT}'`
+			});
+		}
+	});
 	return { kind: 'ingredient', options, optional: first.optional, reused: first.reused };
 }
 
@@ -140,13 +154,15 @@ function readOption(cursor: Cursor, problems: Problem[]): MarkedOption | undefin
 		}
 	}
 
+	const linkedName = linkedRecipeName(writtenName);
 	const option: IngredientOption = {
-		name: writtenName,
+		target: linkedName === undefined ? 'ingredient' : 'recipe',
+		name: linkedName === undefined ? writtenName : linkedName,
 		shown: shown === '' ? undefined : shown,
 		amount,
 		note: note === '' ? undefined : note
 	};
-	return { option, optional, reused };
+	return { option, optional, reused, amountPosition: braces.position };
 }
 
 /** Reads what stands between the braces: '2%ks', '1/2%lžičky', '10-15%minut', or nothing. */
