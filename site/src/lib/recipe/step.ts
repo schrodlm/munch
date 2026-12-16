@@ -258,6 +258,10 @@ function parseAmount(text: string, position: Position, problems: Problem[]): Amo
 		problems.push({ ...position, message: `the range '${value}' runs from more to less` });
 		return undefined;
 	}
+	if (high === 0) {
+		problems.push({ ...position, message: `an amount must be above zero; leave the braces empty for "to taste"` });
+		return undefined;
+	}
 	return { low, high, unit };
 }
 
