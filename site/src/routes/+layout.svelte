@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import favicon from '#lib/assets/favicon.svg';
 	import { app } from '#lib/state/app.svelte.ts';
 	import type { LayoutProps } from './$types';
@@ -23,6 +24,11 @@
 
 <header>
 	<strong>munch</strong>
+	<nav>
+		<a href={resolve('/')}>Jídelníček</a>
+		<a href={resolve('/recepty')}>Recepty</a>
+		<a href={resolve('/nakup')}>Nákup</a>
+	</nav>
 </header>
 
 <main>
@@ -53,6 +59,11 @@
 		align-items: baseline;
 		padding: 0.75rem 0;
 		border-bottom: 1px solid;
+	}
+
+	nav {
+		display: flex;
+		gap: 1rem;
 	}
 
 	@media print {
