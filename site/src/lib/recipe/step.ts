@@ -32,7 +32,11 @@ export function parseStep(text: string, firstLine: number, problems: Problem[]):
 
 	while (!cursor.atEnd()) {
 		const start = cursor.mark();
-		if (cursor.startsWith('@')) {
+		// Inside a word or a web address '@', '#' and '--' are ordinary text.
+		const insideWord = cursor.followsWord();
+		if (!insideWord && cursor.skip('--')) {
+			cursor.readUntil('\n');
+		} else if (!insideWord && cursor.startsWith('@')) {
 			const ingredient = readIngredient(cursor, problems);
 			if (ingredient === undefined) {
 				appendText(pieces, cursor.textSince(start));
@@ -46,6 +50,9 @@ export function parseStep(text: string, firstLine: number, problems: Problem[]):
 			} else {
 				pieces.push(timer);
 			}
+		} else if (!insideWord && cursor.startsWith('#')) {
+			const cookware = readCookware(cursor, problems);
+			appendText(pieces, cookware === undefined ? cursor.textSince(start) : cookware);
 		} else {
 			appendText(pieces, cursor.readCharacter());
 		}
@@ -134,11 +141,26 @@ function readOption(cursor: Cursor, problems: Problem[]): MarkedOption | undefin
 	}
 
 	if (!bracesFollow(cursor)) {
-		problems.push({
-			...start,
-			message: `an ingredient needs braces after its name, such as '@sůl{}'`
-		});
-		return undefined;
+		if (cursor.startsWith('[[')) {
+			problems.push({
+				...start,
+				message: `a link to a recipe needs braces with an amount, such as '@[[Rýže]]{2%${RECIPE_UNIT}}'`
+			});
+			return undefined;
+		}
+		// Standard Cooklang: a name of one word needs no braces.
+		const word = cursor.readWord();
+		if (word === '') {
+			return undefined;
+		}
+		const option: IngredientOption = {
+			target: 'ingredient',
+			name: word,
+			shown: undefined,
+			amount: undefined,
+			note: undefined
+		};
+		return { option, optional, reused, amountPosition: cursor.position() };
 	}
 
 	const written = cursor.readUntil('{');
@@ -184,6 +206,8 @@ function readTimer(cursor: Cursor, problems: Problem[]): TimerPiece | undefined 
 	if (!bracesFollow(cursor)) {
 		return undefined;
 	}
+	// Standard Cooklang lets a timer carry a name before its braces; nothing here uses it.
+	cursor.readUntil('{');
 	const braces = readBraces(cursor, 'the timer', problems);
 	if (braces === undefined) {
 		return undefined;
@@ -197,6 +221,18 @@ function readTimer(cursor: Cursor, problems: Problem[]): TimerPiece | undefined 
 	}
 	const amount = parseAmount(braces.text, braces.position, problems);
 	return amount === undefined ? undefined : { kind: 'timer', amount };
+}
+
+/** Standard Cooklang marks cookware with '#'. Recipes here do not track cookware, so only its name stays, as text. */
+function readCookware(cursor: Cursor, problems: Problem[]): string | undefined {
+	cursor.skip('#');
+	if (!bracesFollow(cursor)) {
+		const word = cursor.readWord();
+		return word === '' ? undefined : word;
+	}
+	const name = cursor.readUntil('{').trim();
+	const braces = readBraces(cursor, `the cookware '${name}'`, problems);
+	return braces === undefined ? undefined : name;
 }
 
 /** Reads what stands between the braces: '2%ks', '1/2%lžičky', '10-15%minut', or nothing. */
