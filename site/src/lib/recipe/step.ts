@@ -1,6 +1,13 @@
 import { Cursor, type Position } from './cursor';
 import { linkedRecipeName } from './link';
-import type { Amount, IngredientOption, IngredientPiece, Piece, Problem } from './recipe';
+import type {
+	Amount,
+	IngredientOption,
+	IngredientPiece,
+	Piece,
+	Problem,
+	TimerPiece
+} from './recipe';
 
 const RECIPE_UNIT = 'porce';
 // A name or an amount never holds these, so meeting one means that its closing bracket is missing.
@@ -31,6 +38,13 @@ export function parseStep(text: string, firstLine: number, problems: Problem[]):
 				appendText(pieces, cursor.textSince(start));
 			} else {
 				pieces.push(ingredient);
+			}
+		} else if (cursor.startsWith('~')) {
+			const timer = readTimer(cursor, problems);
+			if (timer === undefined) {
+				appendText(pieces, cursor.textSince(start));
+			} else {
+				pieces.push(timer);
 			}
 		} else {
 			appendText(pieces, cursor.readCharacter());
@@ -163,6 +177,26 @@ function readOption(cursor: Cursor, problems: Problem[]): MarkedOption | undefin
 		note: note === '' ? undefined : note
 	};
 	return { option, optional, reused, amountPosition: braces.position };
+}
+
+function readTimer(cursor: Cursor, problems: Problem[]): TimerPiece | undefined {
+	cursor.skip('~');
+	if (!bracesFollow(cursor)) {
+		return undefined;
+	}
+	const braces = readBraces(cursor, 'the timer', problems);
+	if (braces === undefined) {
+		return undefined;
+	}
+	if (!braces.text.includes('%')) {
+		problems.push({
+			...braces.position,
+			message: `a timer needs a time and a unit, such as '~{10%minut}'`
+		});
+		return undefined;
+	}
+	const amount = parseAmount(braces.text, braces.position, problems);
+	return amount === undefined ? undefined : { kind: 'timer', amount };
 }
 
 /** Reads what stands between the braces: '2%ks', '1/2%lžičky', '10-15%minut', or nothing. */
