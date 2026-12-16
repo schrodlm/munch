@@ -1,0 +1,9 @@
+mleté maso:             {measure: g, unit: g}
+kuřecí prsa:            {measure: g, unit: g, per: {ks: 200}}
+jehněčí maso na guláš:  {measure: g, unit: g}
+jehněčí kýta bez kosti: {measure: g, unit: g}
+chorizo:                {measure: g, unit: ks, per: {ks: 60}}
+slanina:                {measure: g, unit: plátky, per: {plátky: 15}}
+sušená šunka:           {measure: g, unit: plátky, per: {plátky: 15}}
+kachní sádlo:           {measure: g, unit: lžíce, per: {lžíce: 13}}
+husí sádlo:             {measure: g, unit: lžíce, per: {lžíce: 13}}

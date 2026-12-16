@@ -1,0 +1,13 @@
+sůl:              {measure: g, unit: lžičky, per: {lžičky: 6, lžíce: 18, špetka: 0.5}, staple: true}
+černý pepř:       {measure: g, unit: lžičky, per: {lžičky: 2}, staple: true}
+římský kmín:      {measure: g, unit: lžičky, per: {lžičky: 2}}
+kajenský pepř:    {measure: g, unit: lžičky, per: {lžičky: 2}}
+mleté chilli:     {measure: g, unit: lžičky, per: {lžičky: 2}}
+oregano:          {measure: g, unit: lžičky, per: {lžičky: 1}}
+bobkový list:     {measure: g, unit: ks, per: {ks: 0.2}}
+kurkuma:          {measure: g, unit: lžičky, per: {lžičky: 3}}
+kari koření:      {measure: g, unit: lžičky, per: {lžičky: 2}}
+skořice:          {measure: g, unit: lžičky, per: {lžičky: 2.5}}
+garam masala:     {measure: g, unit: lžičky, per: {lžičky: 2}}
+muškátový oříšek: {measure: g, unit: špetka, per: {špetka: 0.3}}
+šafrán:           {measure: g, unit: špetka, per: {špetka: 0.1}}

@@ -1,0 +1,10 @@
+vejce:              {measure: ks, unit: ks}
+mléko:              {measure: ml, unit: ml}
+máslo:              {measure: g, unit: g, per: {lžíce: 15}}
+přepuštěné máslo:   {measure: g, unit: lžíce, per: {lžíce: 15}}
+crème fraîche:      {measure: g, unit: g}
+zakysaná smetana:   {measure: g, unit: g, per: {lžíce: 20}}
+tofu:               {measure: g, unit: g}
+parmazán:           {measure: g, unit: g}
+smetana ke šlehání: {measure: ml, unit: ml}
+čerstvé droždí:     {measure: g, unit: g}
