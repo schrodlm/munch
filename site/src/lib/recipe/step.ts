@@ -1,0 +1,173 @@
+import { Cursor, type Position } from './cursor';
+import type { Amount, IngredientOption, IngredientPiece, Piece, Problem } from './recipe';
+
+// A name or an amount never holds these, so meeting one means that its closing bracket is missing.
+const NEVER_INSIDE = '@#~{\n';
+
+type MarkedOption = {
+	option: IngredientOption;
+	optional: boolean;
+	reused: boolean;
+};
+
+type Braces = {
+	text: string;
+	position: Position;
+};
+
+/** Reads one step of a recipe. A construct that cannot be read is reported and kept as text. */
+export function parseStep(text: string, firstLine: number, problems: Problem[]): Piece[] {
+	const cursor = new Cursor(text, firstLine);
+	const pieces: Piece[] = [];
+
+	while (!cursor.atEnd()) {
+		const start = cursor.mark();
+		if (cursor.startsWith('@')) {
+			const ingredient = readIngredient(cursor, problems);
+			if (ingredient === undefined) {
+				appendText(pieces, cursor.textSince(start));
+			} else {
+				pieces.push(ingredient);
+			}
+		} else {
+			appendText(pieces, cursor.readCharacter());
+		}
+	}
+	return pieces;
+}
+
+function appendText(pieces: Piece[], text: string): void {
+	const value = text.replaceAll('\n', ' ');
+	const last = pieces.at(-1);
+	if (last !== undefined && last.kind === 'text') {
+		last.value += value;
+	} else if (value !== '') {
+		pieces.push({ kind: 'text', value });
+	}
+}
+
+function bracesFollow(cursor: Cursor): boolean {
+	return cursor.firstAhead(NEVER_INSIDE) === '{';
+}
+
+/** Reads '{...}' and returns what stands inside. `closes` names the thing in the problem's message. */
+function readBraces(cursor: Cursor, closes: string, problems: Problem[]): Braces | undefined {
+	cursor.skip('{');
+	const position = cursor.position();
+	const text = cursor.readUntil('}' + NEVER_INSIDE);
+	if (!cursor.skip('}')) {
+		problems.push({ ...cursor.position(), message: `expected '}' to close ${closes}` });
+		return undefined;
+	}
+	return { text, position };
+}
+
+function readIngredient(cursor: Cursor, problems: Problem[]): IngredientPiece | undefined {
+	const first = readOption(cursor, problems);
+	if (first === undefined) {
+		return undefined;
+	}
+	return {
+		kind: 'ingredient',
+		options: [first.option],
+		optional: first.optional,
+		reused: first.reused
+	};
+}
+
+function readOption(cursor: Cursor, problems: Problem[]): MarkedOption | undefined {
+	const start = cursor.position();
+	cursor.skip('@');
+	let optional = false;
+	let reused = false;
+	while (cursor.startsWith('?') || cursor.startsWith('&')) {
+		if (cursor.skip('?')) {
+			optional = true;
+		} else {
+			cursor.skip('&');
+			reused = true;
+		}
+	}
+
+	if (!bracesFollow(cursor)) {
+		problems.push({
+			...start,
+			message: `an ingredient needs braces after its name, such as '@sůl{}'`
+		});
+		return undefined;
+	}
+
+	const written = cursor.readUntil('{');
+	const bar = written.indexOf('|');
+	const writtenName = (bar === -1 ? written : written.slice(0, bar)).trim();
+	const shown = bar === -1 ? '' : written.slice(bar + 1).trim();
+	if (writtenName === '') {
+		problems.push({ ...start, message: `an ingredient needs a name before '{'` });
+		return undefined;
+	}
+
+	const braces = readBraces(cursor, `the amount of '${writtenName}'`, problems);
+	if (braces === undefined) {
+		return undefined;
+	}
+	const amount = parseAmount(braces.text, braces.position, problems);
+
+	let note = '';
+	if (cursor.skip('(')) {
+		note = cursor.readUntil(')\n').trim();
+		if (!cursor.skip(')')) {
+			problems.push({
+				...cursor.position(),
+				message: `expected ')' to close the note of '${writtenName}'`
+			});
+			return undefined;
+		}
+	}
+
+	const option: IngredientOption = {
+		name: writtenName,
+		shown: shown === '' ? undefined : shown,
+		amount,
+		note: note === '' ? undefined : note
+	};
+	return { option, optional, reused };
+}
+
+/** Reads what stands between the braces: '2%ks', '1/2%lžičky', '10-15%minut', or nothing. */
+function parseAmount(text: string, position: Position, problems: Problem[]): Amount | undefined {
+	if (text.trim() === '') {
+		return undefined;
+	}
+	const separator = text.indexOf('%');
+	const value = (separator === -1 ? text : text.slice(0, separator)).trim();
+	const unit = separator === -1 ? '' : text.slice(separator + 1).trim();
+
+	const ends = value.split(/[-–]/);
+	const low = parseNumber(ends[0]);
+	const high = ends.length === 1 ? low : parseNumber(ends[1]);
+	if (ends.length > 2 || low === undefined || high === undefined) {
+		problems.push({
+			...position,
+			message: `'${value}' is not an amount; write a number, a fraction such as 1/2, or a range such as 2-3`
+		});
+		return undefined;
+	}
+	if (low > high) {
+		problems.push({ ...position, message: `the range '${value}' runs from more to less` });
+		return undefined;
+	}
+	return { low, high, unit };
+}
+
+function parseNumber(text: string): number | undefined {
+	const written = text.trim();
+	if (/^\d+([.,]\d+)?$/.test(written)) {
+		return Number(written.replace(',', '.'));
+	}
+	const fraction = written.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);
+	if (fraction === null || Number(fraction[3]) === 0) {
+		return undefined;
+	}
+	const whole = fraction[1] === undefined ? 0 : Number(fraction[1]);
+	return whole + Number(fraction[2]) / Number(fraction[3]);
+}
