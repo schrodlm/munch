@@ -154,4 +154,36 @@ describe('parseStep', () => {
 			]);
 		});
 	});
+
+	describe('links to recipes', () => {
+		it('reads a link to another recipe as an option that targets a recipe', () => {
+			const [piece] = read('@[[Bramborová kaše]]|bramborovou kaši{2%porce}').pieces;
+
+			expect(piece).toMatchObject({
+				options: [
+					{
+						target: 'recipe',
+						name: 'Bramborová kaše',
+						shown: 'bramborovou kaši',
+						amount: { low: 2, high: 2, unit: 'porce' }
+					}
+				]
+			});
+		});
+
+		it('reports a linked recipe whose amount is not in servings', () => {
+			expect(read('@[[Rýže]]{200%g}').problems).toEqual([
+				{ line: 7, column: 11, message: "the linked recipe 'Rýže' needs an amount in 'porce'" }
+			]);
+		});
+
+		it('lets a linked alternative with empty braces take the servings of the first link', () => {
+			const { pieces, problems } = read('@[[Rýže]]{2%porce}/@[[Kuskus]]{}');
+
+			expect(problems).toEqual([]);
+			expect(pieces).toMatchObject([
+				{ options: [{ name: 'Rýže' }, { name: 'Kuskus', amount: { low: 2, high: 2, unit: 'porce' } }] }
+			]);
+		});
+	});
 });
