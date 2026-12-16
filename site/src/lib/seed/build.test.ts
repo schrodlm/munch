@@ -52,7 +52,30 @@ describe('buildSeedData', () => {
 
 		expect(result).toMatchObject({
 			ok: false,
-			problems: [{ file: '/r/Rýže 2.cook', message: "the title 'Rýže' is already used by /r/Rýže.cook" }]
+			problems: [
+				{
+					file: '/r/Rýže 2.cook',
+					message: "the title 'Rýže' gives the same web address as 'Rýže' in /r/Rýže.cook"
+				}
+			]
+		});
+	});
+
+	it('reports two titles that differ only in accents, as they give one web address', () => {
+		const result = buildSeedData({}, { '/r/a.cook': RICE, '/r/b.cook': RICE.replace('Rýže', 'Ryze') });
+
+		expect(result).toMatchObject({
+			ok: false,
+			problems: [{ file: '/r/b.cook', message: "the title 'Ryze' gives the same web address as 'Rýže' in /r/a.cook" }]
+		});
+	});
+
+	it('reports a title with no letter or digit', () => {
+		const result = buildSeedData({}, { '/r/a.cook': RICE.replace('Rýže', '"???"') });
+
+		expect(result).toMatchObject({
+			ok: false,
+			problems: [{ message: "the title '???' has no letter or digit to make a web address from" }]
 		});
 	});
 
