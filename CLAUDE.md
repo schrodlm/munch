@@ -11,6 +11,16 @@ Every issue has exactly one owner, set as its assignee:
 
 Every issue states what blocks it through GitHub's native issue dependencies. For each screen, the functional requirements block the design, and the design blocks the frontend build.
 
+## What I own
+
+In these areas I make the decisions and the full Architect loop runs:
+
+- The recipe format and its parser: the Cooklang dialect, the shape of a parsed recipe, how a broken recipe is reported.
+- The shopping list computation: summing ingredients, unit conversion, expanding recipe links and sides, rounding.
+- The flow of data and the state in the browser: what is computed at build time and what in the browser, where the meal plan and the ticks live, how pages load their data.
+
+Everything else, screens and styling included, is delegated unless I say otherwise.
+
 ## Agent skills
 
 ### Issue tracker
