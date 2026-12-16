@@ -25,6 +25,15 @@ export function convertsToMeasure(ingredient: Ingredient, unit: string): boolean
 	return unit === ingredient.measure || ingredient.per.has(unit);
 }
 
+/** Turns an amount written in `unit` into the ingredient's measure, or gives undefined when the catalogue has no conversion. */
+export function toMeasure(ingredient: Ingredient, quantity: number, unit: string): number | undefined {
+	if (unit === ingredient.measure) {
+		return quantity;
+	}
+	const perUnit = ingredient.per.get(unit);
+	return perUnit === undefined ? undefined : quantity * perUnit;
+}
+
 /** Reads one file of the catalogue, which holds the ingredients of one shop section. */
 export function parseCatalogueSection(
 	text: string,
