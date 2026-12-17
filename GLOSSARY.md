@@ -32,6 +32,14 @@ _Avoid_: Batch, portioning
 The most minutes a household wants to cook for one meal slot. A meal plan has one for each meal type, and a single meal slot can have its own in place of it. A slot limited to no minutes is not cooked for: it is still eaten at home, from what was cooked before. This differs from a meal slot marked as not cooking, which is not eaten at home at all.
 _Avoid_: Budget
 
+**Allergen**:
+One of the fourteen substances that food sold in the European Union has to declare, such as gluten or milk. The ingredient catalogue says which ones an ingredient contains, and a recipe may contain those of all its ingredients, alternatives and optional ones included.
+_Avoid_: Allergy (that is what a household has)
+
+**Conflict**:
+What speaks against a household cooking a recipe: an allergen the household avoids, or an ingredient the catalogue does not hold while the household avoids anything. A recipe with a conflict is marked and never proposed.
+_Avoid_: Unsuitable recipe, warning
+
 **Proposal**:
 The recipes the app puts into the meal slots of a meal plan that have no main recipe. A cooking it adds is a proposed cooking, which a new proposal may replace; a cooking the household added is never replaced.
 _Avoid_: Generated plan, suggestion
