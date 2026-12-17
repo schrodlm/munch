@@ -14,7 +14,7 @@ A meal plan lives in the one browser it was made in, so it has to get out of the
 
 ## Choices made for me while it was built
 
-Claude made these without asking. Each one waits for me to confirm or change it.
+Claude made these without asking. I confirmed them on 17 December 2026.
 
 - **An export is one Todoist project, "munch nákup" or "munch jídelníček", holding plain tasks.** The shopping list's sections become the order of the tasks and not Todoist sections, because the free plan allows 20 sections in a whole account and the catalogue alone has 11. Rejected: adding the tasks to a project I pick, which needs a screen for picking.
 - **A meal plan task is one meal slot with its day as the due date**, such as "oběd: Kari (4 porce), Rýže (4 porce)", and links to its recipes in the task's description. Rejected: one task per recipe.
