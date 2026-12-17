@@ -45,7 +45,7 @@ const LUNCH: MealSlot = { day: 0, mealType: 'oběd' };
 const NEXT_LUNCH: MealSlot = { day: 1, mealType: 'oběd' };
 
 function cooking(recipe: string, changes: Partial<Cooking> = {}): Cooking {
-	return { id: recipe, recipe, feeds: [LUNCH], chosenAlternatives: {}, optionalOn: [], ...changes };
+	return { id: recipe, recipe, feeds: [LUNCH], chosenAlternatives: {}, optionalOn: [], proposed: false, ...changes };
 }
 
 function planOf(people: number, ...cookings: Cooking[]): MealPlan {
@@ -56,6 +56,8 @@ function planOf(people: number, ...cookings: Cooking[]): MealPlan {
 		mealTypes: ['oběd'],
 		peopleOverrides: [],
 		notCooking: [],
+		timeLimits: [],
+		timeLimitOverrides: [],
 		cookings
 	};
 }

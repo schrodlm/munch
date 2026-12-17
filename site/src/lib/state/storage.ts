@@ -6,15 +6,18 @@ import {
 	type MealPlan,
 	type MealSlot,
 	type NotCooking,
-	type PeopleOverride
+	type PeopleOverride,
+	type TimeLimit,
+	type TimeLimitOverride
 } from '../plan/plan';
 import { MEAL_TYPES, type MealType } from '../recipe/recipe';
 import { isRecord } from '../record';
 import type { Tick } from '../shopping/list';
 
 // Raised whenever the saved shape changes; what an older version saved is then dropped, not misread.
-const VERSION = 1;
+const VERSION = 2;
 const RECIPES_VERSION = 1;
+const MINUTES_IN_A_DAY = 1440;
 const WHOLE_NUMBER = /^\d+$/;
 
 // A line the household added to the shopping list by hand.
@@ -99,6 +102,8 @@ function isMealPlan(value: unknown): value is MealPlan {
 		isListOf(value.mealTypes, isMealType) &&
 		isListOf(value.peopleOverrides, isPeopleOverride) &&
 		isListOf(value.notCooking, isNotCookingEntry) &&
+		isListOf(value.timeLimits, isTimeLimit) &&
+		isListOf(value.timeLimitOverrides, isTimeLimitOverride) &&
 		isListOf(value.cookings, isCooking)
 	);
 }
@@ -112,12 +117,29 @@ function isCooking(value: unknown): value is Cooking {
 		value.feeds.length > 0 &&
 		isRecord(value.chosenAlternatives) &&
 		isListOf(Object.values(value.chosenAlternatives), isText) &&
-		isListOf(value.optionalOn, isText)
+		isListOf(value.optionalOn, isText) &&
+		typeof value.proposed === 'boolean'
 	);
 }
 
 function isPeopleOverride(value: unknown): value is PeopleOverride {
 	return isRecord(value) && isSlot(value.slot) && isWholeBetween(value.people, 1, MAX_PEOPLE);
+}
+
+function isTimeLimit(value: unknown): value is TimeLimit {
+	return (
+		isRecord(value) &&
+		isMealType(value.mealType) &&
+		isWholeBetween(value.minutes, 0, MINUTES_IN_A_DAY)
+	);
+}
+
+function isTimeLimitOverride(value: unknown): value is TimeLimitOverride {
+	return (
+		isRecord(value) &&
+		isSlot(value.slot) &&
+		(value.limit === 'unlimited' || isWholeBetween(value.limit, 0, MINUTES_IN_A_DAY))
+	);
 }
 
 function isNotCookingEntry(value: unknown): value is NotCooking {

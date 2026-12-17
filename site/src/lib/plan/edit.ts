@@ -8,7 +8,8 @@ import {
 	sameSlot,
 	type Cooking,
 	type MealPlan,
-	type MealSlot
+	type MealSlot,
+	type SlotTimeLimit
 } from './plan';
 
 const DEFAULT_DAYS = 3;
@@ -22,6 +23,8 @@ export function emptyPlan(startDate: string): MealPlan {
 		mealTypes: ['oběd', 'večeře'],
 		peopleOverrides: [],
 		notCooking: [],
+		timeLimits: [],
+		timeLimitOverrides: [],
 		cookings: []
 	};
 }
@@ -32,10 +35,13 @@ export function addCooking(plan: MealPlan, recipe: string, slot: MealSlot): Cook
 		recipe,
 		feeds: [slot],
 		chosenAlternatives: {},
-		optionalOn: []
+		optionalOn: [],
+		proposed: false
 	};
 	plan.cookings.push(cooking);
-	return cooking;
+	// Given back as the plan holds it. In the app the plan is watched for changes, and a change made
+	// to the object that was pushed in, and not to the one the plan gives back, would go unseen.
+	return plan.cookings[plan.cookings.length - 1];
 }
 
 /** Points every cooking of one recipe at the title the recipe has now. */
@@ -49,6 +55,11 @@ export function renameRecipe(plan: MealPlan, from: string, to: string): void {
 
 export function removeCooking(plan: MealPlan, id: string): void {
 	plan.cookings = plan.cookings.filter((cooking) => cooking.id !== id);
+}
+
+/** Takes out the cookings the app proposed and keeps those the household added. */
+export function removeProposed(plan: MealPlan): void {
+	plan.cookings = plan.cookings.filter((cooking) => !cooking.proposed);
 }
 
 /** Lets a slot eat the rest of a cooking, or stops it. The slot the cooking is cooked for always stays. */
@@ -100,6 +111,26 @@ export function setPeopleIn(plan: MealPlan, slot: MealSlot, people: number): voi
 	plan.peopleOverrides = [...others, { slot, people: wholeWithin(people, 1, MAX_PEOPLE) }];
 }
 
+/** Sets the most minutes of cooking for every meal slot of that type, or lifts the limit when given undefined. */
+export function setTimeLimit(
+	plan: MealPlan,
+	mealType: MealType,
+	minutes: number | undefined
+): void {
+	const others = plan.timeLimits.filter((limit) => limit.mealType !== mealType);
+	plan.timeLimits = minutes === undefined ? others : [...others, { mealType, minutes }];
+}
+
+/** Gives one slot a limit of its own, or lets it follow its meal type's again when given undefined. */
+export function setTimeLimitIn(
+	plan: MealPlan,
+	slot: MealSlot,
+	limit: SlotTimeLimit | undefined
+): void {
+	const others = plan.timeLimitOverrides.filter((entry) => !sameSlot(entry.slot, slot));
+	plan.timeLimitOverrides = limit === undefined ? others : [...others, { slot, limit }];
+}
+
 export function setPeople(plan: MealPlan, people: number): void {
 	plan.people = wholeWithin(people, 1, MAX_PEOPLE);
 }
@@ -130,6 +161,9 @@ function dropWhatFellOut(plan: MealPlan): void {
 	}
 	plan.peopleOverrides = plan.peopleOverrides.filter((entry) => coversSlot(plan, entry.slot));
 	plan.notCooking = plan.notCooking.filter((entry) => coversSlot(plan, entry.slot));
+	plan.timeLimitOverrides = plan.timeLimitOverrides.filter((entry) =>
+		coversSlot(plan, entry.slot)
+	);
 }
 
 function wholeWithin(value: number, lowest: number, highest: number): number {
