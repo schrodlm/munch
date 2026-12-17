@@ -123,3 +123,26 @@ describe('toMeasure', () => {
 		expect(toMeasure(onion, 2, 'lžíce')).toBeUndefined();
 	});
 });
+
+describe('the allergens of an ingredient', () => {
+	it('are read as written, and are none when the field is left out', () => {
+		const { ingredients } = read(
+			'máslo: {measure: g, unit: g, allergens: [mléko]}\nmrkev: {measure: g, unit: g}'
+		);
+
+		expect(ingredients.map((each) => each.allergens)).toEqual([['mléko'], []]);
+	});
+
+	it('are reported when one of them is not on the list of allergens', () => {
+		const { ingredients, problems } = read('máslo: {measure: g, unit: g, allergens: [laktóza]}');
+
+		expect(ingredients).toEqual([]);
+		expect(problems[0].message).toContain("'allergens' names 'laktóza'");
+	});
+
+	it('are reported when they are not written as a list', () => {
+		const { problems } = read('máslo: {measure: g, unit: g, allergens: mléko}');
+
+		expect(problems[0].message).toBe("'máslo': 'allergens' must be a list");
+	});
+});
