@@ -1,3 +1,5 @@
+import { conflictsIn, type Conflict } from '../allergens/allergens';
+import { ALLERGENS, type Allergen } from '../catalogue/catalogue';
 import { buildLibrary, type Library, type SavedRecipe } from '../household/library';
 import { nextId } from '../id';
 import { emptyPlan, renameRecipe } from '../plan/edit';
@@ -6,8 +8,10 @@ import { seed } from '../seed/seed';
 import type { ShoppingLine, Tick } from '../shopping/list';
 import { today } from '../text/dates';
 import {
+	readAvoidedAllergens,
 	readSaved,
 	readSavedRecipes,
+	writeAvoidedAllergens,
 	writeSaved,
 	writeSavedRecipes,
 	type ExtraItem
@@ -18,6 +22,8 @@ const STORAGE_KEY = 'munch';
 const RECIPES_KEY = 'munch-recipes';
 // Kept apart from the rest, so that a change of the saved shape does not make a visitor paste their token again.
 const TODOIST_TOKEN_KEY = 'munch-todoist-token';
+// Kept apart from the rest: what a household must not eat outlives every meal plan.
+const ALLERGENS_KEY = 'munch-allergens';
 // Shown by nobody: pages wait for `loaded` before they show anything that depends on the plan.
 const NOT_LOADED_DATE = '1970-01-01';
 
@@ -30,13 +36,20 @@ class AppState {
 	savedRecipes: SavedRecipe[] = $state([]);
 	// Every recipe and ingredient the household can use: the seed data and what it added itself.
 	readonly library: Library = $derived(buildLibrary(seed, this.savedRecipes));
+	avoidedAllergens: Allergen[] = $state([]);
+	// Every recipe the household should not cook as it stands, by title, with what speaks against it.
+	readonly conflicts: Map<string, Conflict> = $derived(
+		conflictsIn(this.library.recipes, seed.catalogue, this.avoidedAllergens)
+	);
 	// False while the page is built and until the browser's storage has been read.
 	loaded = $state(false);
 
 	load(): void {
 		let stored: string | null = null;
 		let storedRecipes: string | null = null;
+		let storedAllergens: string | null = null;
 		try {
+			storedAllergens = localStorage.getItem(ALLERGENS_KEY);
 			stored = localStorage.getItem(STORAGE_KEY);
 			storedRecipes = localStorage.getItem(RECIPES_KEY);
 			this.todoistToken = localStorage.getItem(TODOIST_TOKEN_KEY) ?? '';
@@ -44,6 +57,7 @@ class AppState {
 			// A browser may refuse access to its storage; the site then works without remembering anything.
 		}
 		this.savedRecipes = readSavedRecipes(storedRecipes);
+		this.avoidedAllergens = readAvoidedAllergens(storedAllergens);
 		const saved = readSaved(stored);
 		if (saved === undefined) {
 			this.startNewPlan();
@@ -114,6 +128,17 @@ class AppState {
 		}
 		this.storeRecipes();
 		return id;
+	}
+
+	setAllergenAvoided(allergen: Allergen, avoided: boolean): void {
+		this.avoidedAllergens = ALLERGENS.filter((each) =>
+			each === allergen ? avoided : this.avoidedAllergens.includes(each)
+		);
+		try {
+			localStorage.setItem(ALLERGENS_KEY, writeAvoidedAllergens(this.avoidedAllergens));
+		} catch {
+			// Storage refused or full: the choice holds until the page is closed.
+		}
 	}
 
 	removeRecipe(id: string): void {
