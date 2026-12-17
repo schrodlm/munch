@@ -1,3 +1,4 @@
+import { allergenNamed, type Allergen } from '../catalogue/catalogue';
 import type { SavedRecipe } from '../household/library';
 import {
 	MAX_DAYS,
@@ -17,6 +18,7 @@ import type { Tick } from '../shopping/list';
 // Raised whenever the saved shape changes; what an older version saved is then dropped, not misread.
 const VERSION = 2;
 const RECIPES_VERSION = 1;
+const ALLERGENS_VERSION = 1;
 const MINUTES_IN_A_DAY = 1440;
 const WHOLE_NUMBER = /^\d+$/;
 
@@ -67,6 +69,39 @@ export function readSaved(text: string | null): Saved | undefined {
 
 export function writeSavedRecipes(recipes: SavedRecipe[]): string {
 	return JSON.stringify({ version: RECIPES_VERSION, recipes });
+}
+
+export function writeAvoidedAllergens(allergens: Allergen[]): string {
+	return JSON.stringify({ version: ALLERGENS_VERSION, allergens });
+}
+
+/** Reads what writeAvoidedAllergens wrote, and gives no allergens for text of another shape. */
+export function readAvoidedAllergens(text: string | null): Allergen[] {
+	if (text === null) {
+		return [];
+	}
+	let value: unknown;
+	try {
+		value = JSON.parse(text);
+	} catch {
+		return [];
+	}
+	if (!isRecord(value) || value.version !== ALLERGENS_VERSION) {
+		return [];
+	}
+	if (!Array.isArray(value.allergens)) {
+		return [];
+	}
+	// A name this version does not know is left out and the rest is kept: losing the whole choice
+	// would let the app propose what the household must not eat.
+	const allergens: Allergen[] = [];
+	for (const written of value.allergens) {
+		const allergen = allergenNamed(written);
+		if (allergen !== undefined) {
+			allergens.push(allergen);
+		}
+	}
+	return allergens;
 }
 
 /** Reads what writeSavedRecipes wrote, and gives no recipes for anything else. */
