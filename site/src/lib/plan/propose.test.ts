@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import type { Conflict } from '../allergens/allergens';
 import { parseRecipe } from '../recipe/parse';
 import type { Recipe } from '../recipe/recipe';
 import { addCooking, emptyPlan, setDays, setMealType, setNotCooking, setTimeLimit, setTimeLimitIn } from './edit';
 import type { MealPlan, MealSlot } from './plan';
 import { hasProposed, proposeAgain, proposeCookings, stillWithoutMain } from './propose';
 
+const NO_CONFLICTS = new Map<string, Conflict>();
 const first = (): number => 0;
 const last = (): number => 0.999;
 
@@ -54,7 +56,7 @@ describe('proposeCookings', () => {
 		const plan = emptyPlan('2026-12-21');
 		setDays(plan, 1);
 
-		const unfilled = proposeCookings(plan, recipesOf(QUICK, DINNER), first);
+		const unfilled = proposeCookings(plan, recipesOf(QUICK, DINNER), NO_CONFLICTS, first);
 
 		expect(unfilled).toEqual([]);
 		expect(plan.cookings).toMatchObject([
@@ -66,7 +68,7 @@ describe('proposeCookings', () => {
 	it('picks among the suitable recipes by the random number', () => {
 		const plan = lunches(1);
 
-		proposeCookings(plan, recipesOf(QUICK, SLOW, UNTIMED), last);
+		proposeCookings(plan, recipesOf(QUICK, SLOW, UNTIMED), NO_CONFLICTS, last);
 
 		expect(placed(plan)).toEqual(['Bez času 0']);
 	});
@@ -74,7 +76,7 @@ describe('proposeCookings', () => {
 	it('gives back the slots it has no recipe left for', () => {
 		const plan = lunches(2);
 
-		expect(proposeCookings(plan, recipesOf(QUICK), first)).toEqual([lunch(1)]);
+		expect(proposeCookings(plan, recipesOf(QUICK), NO_CONFLICTS, first)).toEqual([lunch(1)]);
 		expect(placed(plan)).toEqual(['Rychlovka 0']);
 	});
 
@@ -83,7 +85,7 @@ describe('proposeCookings', () => {
 		addCooking(plan, 'Pečeně', lunch(0));
 		setNotCooking(plan, lunch(1), true);
 
-		proposeCookings(plan, recipesOf(QUICK, SLOW), first);
+		proposeCookings(plan, recipesOf(QUICK, SLOW), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Pečeně 0', 'Rychlovka 2']);
 	});
@@ -92,19 +94,19 @@ describe('proposeCookings', () => {
 		const plan = lunches(2);
 		addCooking(plan, 'Rychlovka', lunch(0));
 
-		expect(proposeCookings(plan, recipesOf(QUICK), first)).toEqual([lunch(1)]);
+		expect(proposeCookings(plan, recipesOf(QUICK), NO_CONFLICTS, first)).toEqual([lunch(1)]);
 	});
 
 	it('never proposes a side by itself', () => {
 		const plan = lunches(1);
 
-		expect(proposeCookings(plan, recipesOf(RICE), first)).toEqual([lunch(0)]);
+		expect(proposeCookings(plan, recipesOf(RICE), NO_CONFLICTS, first)).toEqual([lunch(0)]);
 	});
 
 	it('adds a side to a recipe that needs one', () => {
 		const plan = lunches(1);
 
-		proposeCookings(plan, recipesOf(CURRY, RICE), first);
+		proposeCookings(plan, recipesOf(CURRY, RICE), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Kari 0', 'Rýže 0']);
 		expect(plan.cookings[1].proposed).toBe(true);
@@ -116,7 +118,7 @@ describe('a slot with a time limit', () => {
 		const plan = lunches(1);
 		setTimeLimitIn(plan, lunch(0), 30);
 
-		proposeCookings(plan, recipesOf(SLOW, UNTIMED, QUICK), first);
+		proposeCookings(plan, recipesOf(SLOW, UNTIMED, QUICK), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Rychlovka 0']);
 	});
@@ -128,7 +130,7 @@ describe('a slot with a time limit', () => {
 		setTimeLimit(plan, 'večeře', 30);
 		const slowDinner = recipe('Svíčková', 'role: kompletní jídlo\nmeal types: [večeře]\ntime: 90 min');
 
-		const unfilled = proposeCookings(plan, recipesOf(SLOW, QUICK, slowDinner, DINNER), first);
+		const unfilled = proposeCookings(plan, recipesOf(SLOW, QUICK, slowDinner, DINNER), NO_CONFLICTS, first);
 
 		expect(unfilled).toEqual([]);
 		expect(placed(plan)).toEqual(['Rychlovka 0', 'Večeře 0']);
@@ -139,7 +141,7 @@ describe('a slot with a time limit', () => {
 		setTimeLimit(plan, 'oběd', 30);
 		setTimeLimitIn(plan, lunch(0), 'unlimited');
 
-		proposeCookings(plan, recipesOf(SLOW, QUICK), first);
+		proposeCookings(plan, recipesOf(SLOW, QUICK), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Pečeně 0', 'Rychlovka 1']);
 	});
@@ -153,7 +155,7 @@ describe('a slot with a time limit', () => {
 		);
 		const slowRice = recipe('Rýže', 'role: příloha\ntime: 25 min');
 
-		proposeCookings(plan, recipesOf(quickCurry, slowRice), first);
+		proposeCookings(plan, recipesOf(quickCurry, slowRice), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Rychlé kari 0', 'Rýže 0']);
 	});
@@ -164,7 +166,7 @@ describe('a slot that already holds something', () => {
 		const plan = lunches(1);
 		addCooking(plan, 'Rýže', lunch(0));
 
-		const unfilled = proposeCookings(plan, recipesOf(CURRY, RICE), first);
+		const unfilled = proposeCookings(plan, recipesOf(CURRY, RICE), NO_CONFLICTS, first);
 
 		expect(unfilled).toEqual([]);
 		expect(placed(plan)).toEqual(['Rýže 0', 'Kari 0']);
@@ -174,7 +176,7 @@ describe('a slot that already holds something', () => {
 		const plan = lunches(1);
 		addCooking(plan, 'Smazaný recept', lunch(0));
 
-		proposeCookings(plan, recipesOf(QUICK), first);
+		proposeCookings(plan, recipesOf(QUICK), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Smazaný recept 0']);
 	});
@@ -185,7 +187,7 @@ describe('a slot that is not cooked for', () => {
 		const plan = lunches(2);
 		setTimeLimitIn(plan, lunch(1), 0);
 
-		const unfilled = proposeCookings(plan, recipesOf(CURRY, RICE), first);
+		const unfilled = proposeCookings(plan, recipesOf(CURRY, RICE), NO_CONFLICTS, first);
 
 		expect(unfilled).toEqual([]);
 		expect(placed(plan)).toEqual(['Kari 0+1', 'Rýže 0+1']);
@@ -196,7 +198,7 @@ describe('a slot that is not cooked for', () => {
 		setTimeLimitIn(plan, lunch(1), 0);
 		addCooking(plan, 'Pečeně', lunch(0));
 
-		const unfilled = proposeCookings(plan, recipesOf(SLOW), first);
+		const unfilled = proposeCookings(plan, recipesOf(SLOW), NO_CONFLICTS, first);
 
 		expect(unfilled).toEqual([]);
 		expect(placed(plan)).toEqual(['Pečeně 0+1']);
@@ -208,7 +210,7 @@ describe('a slot that is not cooked for', () => {
 		setTimeLimitIn(plan, lunch(1), 0);
 		setTimeLimitIn(plan, { day: 1, mealType: 'večeře' }, 0);
 
-		proposeCookings(plan, recipesOf(QUICK, DINNER), first);
+		proposeCookings(plan, recipesOf(QUICK, DINNER), NO_CONFLICTS, first);
 
 		expect(plan.cookings).toMatchObject([
 			{ recipe: 'Rychlovka', feeds: [lunch(0), lunch(1)] },
@@ -227,7 +229,7 @@ describe('a slot that is not cooked for', () => {
 		setTimeLimitIn(plan, lunch(1), 0);
 		setTimeLimitIn(plan, lunch(2), 0);
 
-		proposeCookings(plan, recipesOf(KEEPS_ONE_DAY, QUICK), first);
+		proposeCookings(plan, recipesOf(KEEPS_ONE_DAY, QUICK), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Rychlovka 0+1+2']);
 	});
@@ -238,7 +240,7 @@ describe('a slot that is not cooked for', () => {
 		setTimeLimitIn(plan, lunch(2), 0);
 		const keepsTwoDays = recipe('Rizoto', 'role: kompletní jídlo\nmeal types: [oběd]\nkeeps for: 2 dny');
 
-		proposeCookings(plan, recipesOf(KEEPS_ONE_DAY, keepsTwoDays), first);
+		proposeCookings(plan, recipesOf(KEEPS_ONE_DAY, keepsTwoDays), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Rizoto 0+1']);
 	});
@@ -248,7 +250,7 @@ describe('a slot that is not cooked for', () => {
 		setNotCooking(plan, lunch(1), true);
 		setTimeLimitIn(plan, lunch(2), 0);
 
-		proposeCookings(plan, recipesOf(KEEPS_ONE_DAY, QUICK), first);
+		proposeCookings(plan, recipesOf(KEEPS_ONE_DAY, QUICK), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Rychlovka 0+2']);
 	});
@@ -259,7 +261,7 @@ describe('a slot that is not cooked for', () => {
 		setTimeLimitIn(plan, lunch(2), 0);
 		const keepsTwoDays = recipe('Rizoto', 'role: kompletní jídlo\nmeal types: [oběd]\nkeeps for: 2 dny');
 
-		const unfilled = proposeCookings(plan, recipesOf(keepsTwoDays), first);
+		const unfilled = proposeCookings(plan, recipesOf(keepsTwoDays), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Rizoto 0+1']);
 		expect(unfilled).toEqual([lunch(2)]);
@@ -273,7 +275,7 @@ describe('a slot that is not cooked for', () => {
 			'role: hlavní jídlo\nmeal types: [oběd]\nkeeps for: 1 den\nsides: ["[[Rýže]]"]\nneeds side: true'
 		);
 
-		const unfilled = proposeCookings(plan, recipesOf(shortCurry, RICE), first);
+		const unfilled = proposeCookings(plan, recipesOf(shortCurry, RICE), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Kari 0', 'Rýže 0']);
 		expect(unfilled).toEqual([lunch(1)]);
@@ -284,7 +286,7 @@ describe('a slot that is not cooked for', () => {
 		setTimeLimitIn(plan, lunch(1), 0);
 		const shortRice = recipe('Rýže', 'role: příloha\nkeeps for: 1 den');
 
-		proposeCookings(plan, recipesOf(CURRY, shortRice), first);
+		proposeCookings(plan, recipesOf(CURRY, shortRice), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Kari 0+1', 'Rýže 0']);
 	});
@@ -295,7 +297,7 @@ describe('a slot that is not cooked for', () => {
 		setTimeLimitIn(plan, lunch(2), 0);
 		setNotCooking(plan, lunch(1), true);
 
-		const unfilled = proposeCookings(plan, recipesOf(QUICK), first);
+		const unfilled = proposeCookings(plan, recipesOf(QUICK), NO_CONFLICTS, first);
 
 		expect(unfilled).toEqual([]);
 		expect(placed(plan)).toEqual(['Rychlovka 0+2']);
@@ -305,7 +307,7 @@ describe('a slot that is not cooked for', () => {
 		const plan = lunches(2);
 		setTimeLimitIn(plan, lunch(0), 0);
 
-		const unfilled = proposeCookings(plan, recipesOf(QUICK, SLOW), first);
+		const unfilled = proposeCookings(plan, recipesOf(QUICK, SLOW), NO_CONFLICTS, first);
 
 		expect(unfilled).toEqual([lunch(0)]);
 		expect(placed(plan)).toEqual(['Rychlovka 1']);
@@ -316,7 +318,7 @@ describe('a slot that is not cooked for', () => {
 		setTimeLimitIn(plan, lunch(1), 0);
 		addCooking(plan, 'Pečeně', lunch(1));
 
-		proposeCookings(plan, recipesOf(QUICK, SLOW), first);
+		proposeCookings(plan, recipesOf(QUICK, SLOW), NO_CONFLICTS, first);
 
 		expect(placed(plan)).toEqual(['Pečeně 1', 'Rychlovka 0']);
 	});
@@ -326,9 +328,9 @@ describe('proposeAgain', () => {
 	it('replaces what was proposed and keeps what the household added', () => {
 		const plan = lunches(2);
 		addCooking(plan, 'Pečeně', lunch(0));
-		proposeCookings(plan, recipesOf(QUICK, UNTIMED, SLOW), first);
+		proposeCookings(plan, recipesOf(QUICK, UNTIMED, SLOW), NO_CONFLICTS, first);
 
-		proposeAgain(plan, recipesOf(QUICK, UNTIMED, SLOW), last);
+		proposeAgain(plan, recipesOf(QUICK, UNTIMED, SLOW), NO_CONFLICTS, last);
 
 		expect(placed(plan)).toEqual(['Pečeně 0', 'Bez času 1']);
 	});
@@ -342,7 +344,7 @@ describe('hasProposed', () => {
 		expect(hasProposed(plan)).toBe(false);
 
 		setDays(plan, 2);
-		proposeCookings(plan, recipesOf(QUICK), first);
+		proposeCookings(plan, recipesOf(QUICK), NO_CONFLICTS, first);
 
 		expect(hasProposed(plan)).toBe(true);
 	});

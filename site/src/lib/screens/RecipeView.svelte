@@ -1,17 +1,23 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { allergensOf } from '#lib/allergens/allergens.ts';
 	import { addCooking } from '#lib/plan/edit.ts';
 	import { slotsOf } from '#lib/plan/plan.ts';
 	import { ingredientLines } from '#lib/recipe/lines.ts';
 	import type { Recipe } from '#lib/recipe/recipe.ts';
+	import { seed } from '#lib/seed/seed.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 	import { formatAmount, wordedUnit } from '#lib/text/czech.ts';
 	import { recipePath } from './address.ts';
-	import { optionLabel, shownName, slotLabel } from './labels.ts';
+	import { conflictLabel, optionLabel, shownName, slotLabel } from './labels.ts';
 
 	const MAX_SERVINGS = 20;
 
 	let { recipe }: { recipe: Recipe } = $props();
+
+	// Only the seed catalogue says what an ingredient contains.
+	const contained = $derived(allergensOf(recipe, app.library.recipes, seed.catalogue));
+	const conflict = $derived(app.conflicts.get(recipe.title));
 
 	const lines = $derived(ingredientLines(recipe));
 
@@ -56,6 +62,14 @@
 	{recipe.role}{#if recipe.mealTypes.length > 0}, {recipe.mealTypes.join(', ')}{/if}{#if recipe.timeMinutes !== undefined},
 		{recipe.timeMinutes} min{/if}{#if recipe.activeTimeMinutes !== undefined}
 		(z toho {recipe.activeTimeMinutes} min práce){/if}{#if recipe.cuisine !== undefined}, kuchyně {recipe.cuisine}{/if}
+</p>
+
+<p>
+	Alergeny: {contained.allergens.length > 0 ? contained.allergens.join(', ') : 'žádné'}{#if contained.unknown.length > 0};
+		neznáme je u: {contained.unknown.join(', ')}{/if}
+	{#if conflict !== undefined}
+		<strong>Pro vaši domácnost nevhodné ({conflictLabel(conflict)}).</strong>
+	{/if}
 </p>
 
 {#if recipe.note !== undefined}

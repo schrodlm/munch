@@ -20,6 +20,7 @@
 	import { recipePath } from '#lib/screens/address.ts';
 	import { slotLabel } from '#lib/screens/labels.ts';
 	import { pickedMinutes, TIME_LIMIT_CHOICES, UNLIMITED_LABEL } from '#lib/screens/timeLimits.ts';
+	import AllergenChoice from '#lib/screens/AllergenChoice.svelte';
 	import ExportButtons from '#lib/screens/ExportButtons.svelte';
 	import SlotCard from '#lib/screens/SlotCard.svelte';
 	import { app } from '#lib/state/app.svelte.ts';
@@ -113,6 +114,8 @@
 		{/each}
 	</p>
 
+	<AllergenChoice />
+
 	<p>
 		Čas na vaření:
 		{#each mealTypes as mealType (mealType)}
@@ -134,12 +137,12 @@
 
 	<p>
 		<button
-			onclick={() => (unfilled = proposeCookings(app.plan, app.library.recipes, Math.random))}
+			onclick={() => (unfilled = proposeCookings(app.plan, app.library.recipes, app.conflicts, Math.random))}
 		>
 			Navrhnout do prázdných jídel
 		</button>
 		{#if hasProposed(app.plan)}
-			<button onclick={() => (unfilled = proposeAgain(app.plan, app.library.recipes, Math.random))}>
+			<button onclick={() => (unfilled = proposeAgain(app.plan, app.library.recipes, app.conflicts, Math.random))}>
 				Navrhnout znovu
 			</button>
 		{/if}
