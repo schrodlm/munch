@@ -28,6 +28,14 @@ _Avoid_: Cell, entry
 One preparation of a recipe that feeds one or more meal slots, as with leftovers or meal prep.
 _Avoid_: Batch, portioning
 
+**Time limit**:
+The most minutes a household wants to cook for one meal slot. A meal plan has one for each meal type, and a single meal slot can have its own in place of it. A slot limited to no minutes is not cooked for: it is still eaten at home, from what was cooked before. This differs from a meal slot marked as not cooking, which is not eaten at home at all.
+_Avoid_: Budget
+
+**Proposal**:
+The recipes the app puts into the meal slots of a meal plan that have no main recipe. A cooking it adds is a proposed cooking, which a new proposal may replace; a cooking the household added is never replaced.
+_Avoid_: Generated plan, suggestion
+
 **Recipe**:
 A dish with its ingredients, amounts, servings and steps. A recipe is either seeded or added by the household.
 _Avoid_: Meal, dish, food
