@@ -15,7 +15,7 @@ pažitka:           {measure: g, unit: lžíce, per: {lžíce: 3}}
 růžičková kapusta: {measure: g, unit: ks, per: {ks: 15}}
 hlávkové zelí:     {measure: g, unit: g}
 rajče:             {measure: g, unit: ks, per: {ks: 150}}
-řapíkatý celer:    {measure: g, unit: ks, per: {ks: 40}}
+řapíkatý celer:    {measure: g, unit: ks, per: {ks: 40}, allergens: [celer]}
 pórek:             {measure: g, unit: ks, per: {ks: 150}}
 zelený chřest:     {measure: g, unit: g}
 bílý chřest:       {measure: g, unit: g}
