@@ -3,7 +3,7 @@ import type { Ingredient } from '../catalogue/catalogue';
 import { emptyPlan } from '../plan/edit';
 import type { ShoppingLine } from '../shopping/list';
 import type { IngredientOption } from '../recipe/recipe';
-import { lineLabel, optionLabel, shoppingListText, shownName, slotLabel } from './labels';
+import { optionLabel, shoppingListText, shownName, slotLabel } from './labels';
 
 function ingredient(name: string): Ingredient {
 	return { name, section: 'zelenina', measure: 'g', unit: 'g', per: new Map(), staple: false };
@@ -52,20 +52,6 @@ describe('shownName', () => {
 
 	it('starts with a capital letter when the ingredient opens a step', () => {
 		expect(shownName(onion, true)).toBe('Cibuli');
-	});
-});
-
-describe('lineLabel', () => {
-	it('writes the name with the amount in the shopping measure', () => {
-		expect(lineLabel(line('mrkev', 330))).toBe('mrkev 330 g');
-	});
-
-	it('writes pieces and their weight for an ingredient bought by the piece', () => {
-		expect(lineLabel(line('cibule', 600, 4))).toBe('cibule 4 ks (asi 600 g)');
-	});
-
-	it('writes the name alone for a line without an amount', () => {
-		expect(lineLabel(line('kmín', undefined))).toBe('kmín');
 	});
 });
 

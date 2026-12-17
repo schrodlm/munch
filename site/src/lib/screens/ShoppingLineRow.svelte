@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { lineLabel } from '#lib/shopping/labels.ts';
 	import type { ShoppingLine } from '#lib/shopping/list.ts';
 	import { app } from '#lib/state/app.svelte.ts';
-	import { lineLabel } from './labels.ts';
 
 	let { line, ticked }: { line: ShoppingLine; ticked: boolean } = $props();
 </script>
