@@ -1,9 +1,6 @@
 import type { MealPlan, MealSlot } from '../plan/plan';
 import { scaleAmount } from '../recipe/lines';
 import type { IngredientOption } from '../recipe/recipe';
-import { EXTRAS_HEADING, lineLabel, USUALLY_AT_HOME_HEADING } from '../shopping/labels';
-import { openLines, type ShoppingList, type Tick } from '../shopping/list';
-import type { ExtraItem } from '../state/storage';
 import { formatAmount } from '../text/czech';
 import { dayLabel } from '../text/dates';
 
@@ -23,25 +20,4 @@ export function optionLabel(option: IngredientOption, factor: number): string {
 export function shownName(option: IngredientOption, opensStep: boolean): string {
 	const name = option.shown === undefined ? option.name : option.shown;
 	return opensStep ? name.charAt(0).toUpperCase() + name.slice(1) : name;
-}
-
-/** The shopping list as plain text to copy: what is still to buy, section by section, without what is ticked off. */
-export function shoppingListText(list: ShoppingList, ticks: Tick[], extras: ExtraItem[]): string {
-	const rows: string[] = [];
-	for (const section of list.sections) {
-		const labels = openLines(section.lines, ticks).map(lineLabel);
-		rows.push(...sectionRows(section.section, labels));
-	}
-	rows.push(...sectionRows(USUALLY_AT_HOME_HEADING, openLines(list.usuallyAtHome, ticks).map(lineLabel)));
-	const openExtras = extras.filter((extra) => !extra.ticked).map((extra) => extra.text);
-	rows.push(...sectionRows(EXTRAS_HEADING, openExtras));
-	return rows.join('\n').trimEnd();
-}
-
-/** A heading, its items and an empty row, or nothing for a section without items. */
-function sectionRows(heading: string, items: string[]): string[] {
-	if (items.length === 0) {
-		return [];
-	}
-	return [heading.toUpperCase(), ...items.map((item) => `- ${item}`), ''];
 }

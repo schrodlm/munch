@@ -10,11 +10,22 @@ export function today(): string {
 
 /** The day that many days after a date written as YYYY-MM-DD, as "po 21. 12.". */
 export function dayLabel(startDate: string, daysLater: number): string {
-	// Counted in UTC so that a change of clocks cannot shift the day.
-	const date = new Date(Date.parse(`${startDate}T00:00:00Z`) + daysLater * MILLISECONDS_IN_DAY);
-	if (Number.isNaN(date.getTime())) {
+	const date = dateOf(startDate, daysLater);
+	if (date === undefined) {
 		return `den ${daysLater + 1}`;
 	}
 	const weekday = date.toLocaleDateString('cs', { weekday: 'short', timeZone: 'UTC' });
 	return `${weekday} ${date.getUTCDate()}. ${date.getUTCMonth() + 1}.`;
+}
+
+/** The day that many days after a date written as YYYY-MM-DD, written the same way, or undefined when the start date cannot be read. */
+export function dayDate(startDate: string, daysLater: number): string | undefined {
+	const date = dateOf(startDate, daysLater);
+	return date === undefined ? undefined : date.toISOString().slice(0, 10);
+}
+
+function dateOf(startDate: string, daysLater: number): Date | undefined {
+	// Counted in UTC so that a change of clocks cannot shift the day.
+	const date = new Date(Date.parse(`${startDate}T00:00:00Z`) + daysLater * MILLISECONDS_IN_DAY);
+	return Number.isNaN(date.getTime()) ? undefined : date;
 }
