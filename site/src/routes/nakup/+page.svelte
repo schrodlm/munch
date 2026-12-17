@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { shoppingListText } from '#lib/screens/labels.ts';
+	import { shoppingOutline } from '#lib/export/outline.ts';
+	import ExportButtons from '#lib/screens/ExportButtons.svelte';
 	import ShoppingLineRow from '#lib/screens/ShoppingLineRow.svelte';
 	import { seed } from '#lib/seed/seed.ts';
 	import { EXTRAS_HEADING, USUALLY_AT_HOME_HEADING } from '#lib/shopping/labels.ts';
@@ -20,8 +21,9 @@
 		list.sections.length === 0 && list.usuallyAtHome.length === 0 && app.extras.length === 0
 	);
 
+	const outline = $derived(shoppingOutline(list, app.ticks, app.extras));
+
 	let newExtra = $state('');
-	let copyResult = $state('');
 
 	function addExtra(event: SubmitEvent): void {
 		event.preventDefault();
@@ -29,16 +31,6 @@
 		if (text !== '') {
 			app.addExtra(text);
 			newExtra = '';
-		}
-	}
-
-	async function copy(): Promise<void> {
-		try {
-			await navigator.clipboard.writeText(shoppingListText(list, app.ticks, app.extras));
-			copyResult = 'Zkopírováno.';
-		} catch {
-			// A browser may refuse the clipboard, for example on a page not served over HTTPS.
-			copyResult = 'Prohlížeč kopírování nedovolil.';
 		}
 	}
 </script>
@@ -107,10 +99,9 @@
 		</ul>
 	{/if}
 
+	<ExportButtons {outline} />
 	<p class="screen">
-		<button onclick={copy}>Zkopírovat jako text</button>
 		<button onclick={() => window.print()}>Vytisknout</button>
-		{copyResult}
 	</p>
 {/if}
 

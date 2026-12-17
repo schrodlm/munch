@@ -1,15 +1,29 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { mealPlanOutline } from '#lib/export/outline.ts';
 	import { setDays, setMealType, setPeople, wouldLoseCookings } from '#lib/plan/edit.ts';
 	import { coveredMealTypes, MAX_DAYS, MAX_PEOPLE } from '#lib/plan/plan.ts';
 	import { MEAL_TYPES, type MealType } from '#lib/recipe/recipe.ts';
+	import { slugOf } from '#lib/recipe/slug.ts';
+	import ExportButtons from '#lib/screens/ExportButtons.svelte';
 	import SlotCard from '#lib/screens/SlotCard.svelte';
+	import { seed } from '#lib/seed/seed.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 	import { dayLabel } from '#lib/text/dates.ts';
 
 	const LOSES_COOKINGS = 'Tím z jídelníčku zmizí recepty, které už v něm jsou. Pokračovat?';
 
 	const mealTypes = $derived(coveredMealTypes(app.plan));
+	const outline = $derived(mealPlanOutline(app.plan, addressOf));
+
+	// The full address, as it is read outside this site.
+	function addressOf(title: string): string | undefined {
+		if (!seed.recipes.has(title)) {
+			return undefined;
+		}
+		const path = resolve('/recepty/[slug]', { slug: slugOf(title) });
+		return new URL(path, location.origin).href;
+	}
 
 	function changeDays(input: HTMLInputElement): void {
 		const days = Number(input.value);
@@ -97,6 +111,7 @@
 		<a href={resolve('/nakup')}>Nákupní seznam</a>
 		<button onclick={startNewPlan}>Nový jídelníček</button>
 	</p>
+	<ExportButtons {outline} />
 {/if}
 
 <style>
