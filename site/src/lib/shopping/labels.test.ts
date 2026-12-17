@@ -4,7 +4,7 @@ import { lineLabel } from './labels';
 import type { ShoppingLine } from './list';
 
 function ingredient(name: string): Ingredient {
-	return { name, section: 'zelenina', measure: 'g', unit: 'g', per: new Map(), staple: false };
+	return { name, section: 'zelenina', measure: 'g', unit: 'g', per: new Map(), staple: false, allergens: [] };
 }
 
 function line(name: string, amount: number | undefined, pieces: number | undefined = undefined): ShoppingLine {

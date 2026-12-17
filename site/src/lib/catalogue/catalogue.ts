@@ -6,6 +6,25 @@ import { reportYamlErrors } from '../yaml-problems';
 const MEASURES = ['g', 'ml', 'ks'] as const;
 export type Measure = (typeof MEASURES)[number];
 
+// The fourteen allergens that food sold in the European Union has to declare.
+export const ALLERGENS = [
+	'lepek',
+	'korýši',
+	'vejce',
+	'ryby',
+	'arašídy',
+	'sója',
+	'mléko',
+	'skořápkové plody',
+	'celer',
+	'hořčice',
+	'sezam',
+	'oxid siřičitý',
+	'vlčí bob',
+	'měkkýši'
+] as const;
+export type Allergen = (typeof ALLERGENS)[number];
+
 export type Ingredient = {
 	name: string;
 	section: string;
@@ -16,15 +35,20 @@ export type Ingredient = {
 	// How much of the measure one of each unit is: { ks: 150 } says one piece weighs 150 g.
 	per: Map<string, number>;
 	staple: boolean;
+	allergens: Allergen[];
 };
 
 type IngredientResult = { ok: true; ingredient: Ingredient } | { ok: false; message: string };
 
-const KNOWN_FIELDS = ['measure', 'unit', 'per', 'staple'];
+const KNOWN_FIELDS = ['measure', 'unit', 'per', 'staple', 'allergens'];
 
 export function measureNamed(unit: unknown): Measure | undefined {
 	// find gives back the matching element with the type Measure, which the given value does not have.
 	return MEASURES.find((candidate) => candidate === unit);
+}
+
+export function allergenNamed(name: unknown): Allergen | undefined {
+	return ALLERGENS.find((candidate) => candidate === name);
 }
 
 export function convertsToMeasure(ingredient: Ingredient, unit: string): boolean {
@@ -118,6 +142,19 @@ function readIngredient(name: string, section: string, fields: unknown): Ingredi
 		return invalid(`'staple' must be true or false`);
 	}
 
+	const allergens: Allergen[] = [];
+	const writtenAllergens = fields.allergens === undefined ? [] : fields.allergens;
+	if (!Array.isArray(writtenAllergens)) {
+		return invalid(`'allergens' must be a list`);
+	}
+	for (const written of writtenAllergens) {
+		const allergen = allergenNamed(written);
+		if (allergen === undefined) {
+			return invalid(`'allergens' names '${String(written)}'; known are ${ALLERGENS.join(', ')}`);
+		}
+		allergens.push(allergen);
+	}
+
 	const per = new Map<string, number>();
 	const writtenPer = fields.per === undefined ? {} : fields.per;
 	if (!isRecord(writtenPer)) {
@@ -133,7 +170,7 @@ function readIngredient(name: string, section: string, fields: unknown): Ingredi
 		per.set(perUnit, amount);
 	}
 
-	const ingredient: Ingredient = { name, section, measure, unit, per, staple };
+	const ingredient: Ingredient = { name, section, measure, unit, per, staple, allergens };
 	if (!convertsToMeasure(ingredient, unit)) {
 		return invalid(`'per' must say how much one '${unit}' is in ${measure}`);
 	}

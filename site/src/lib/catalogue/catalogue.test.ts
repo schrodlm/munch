@@ -21,7 +21,8 @@ describe('parseCatalogueSection', () => {
 						['ks', 150],
 						['lžíce', 10]
 					]),
-					staple: true
+					staple: true,
+					allergens: []
 				}
 			],
 			problems: []
@@ -30,7 +31,7 @@ describe('parseCatalogueSection', () => {
 
 	it('takes an ingredient without per and staple as bought in its own unit and not a staple', () => {
 		expect(read('mrkev: {measure: g, unit: g}').ingredients).toEqual([
-			{ name: 'mrkev', section: 'zelenina', measure: 'g', unit: 'g', per: new Map(), staple: false }
+			{ name: 'mrkev', section: 'zelenina', measure: 'g', unit: 'g', per: new Map(), staple: false, allergens: [] }
 		]);
 	});
 
@@ -47,7 +48,7 @@ describe('parseCatalogueSection', () => {
 		['cibule: {measure: g, unit: g, staple: ano}', "'cibule': 'staple' must be true or false"],
 		[
 			'cibule: {measure: g, unit: g, sekce: zelenina}',
-			"'cibule': has the unknown field 'sekce'; known fields are measure, unit, per, staple"
+			"'cibule': has the unknown field 'sekce'; known fields are measure, unit, per, staple, allergens"
 		]
 	])('reports %s on the line of the ingredient and leaves it out', (line, message) => {
 		expect(read(`mrkev: {measure: g, unit: g}\n${line}`)).toMatchObject({
