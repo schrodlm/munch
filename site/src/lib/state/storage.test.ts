@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCooking, emptyPlan, setNotCooking, setPeopleIn } from '../plan/edit';
+import { addCooking, emptyPlan, setNotCooking, setPeopleIn, setTimeLimit, setTimeLimitIn } from '../plan/edit';
 import { readSaved, readSavedRecipes, writeSaved, writeSavedRecipes, type Saved } from './storage';
 
 // What was saved, as loose JSON: the cases below break the typed shape on purpose.
@@ -14,6 +14,8 @@ function saved(): Saved {
 	addCooking(plan, 'Polévka', { day: 0, mealType: 'večeře' });
 	setNotCooking(plan, { day: 1, mealType: 'večeře' }, true);
 	setPeopleIn(plan, { day: 2, mealType: 'oběd' }, 4);
+	setTimeLimit(plan, 'oběd', 30);
+	setTimeLimitIn(plan, { day: 1, mealType: 'oběd' }, 0);
 	return {
 		plan,
 		ticks: [
@@ -58,6 +60,13 @@ describe('readSaved', () => {
 		['an optional ingredient that is not text', (value) => value.plan.cookings[0].optionalOn.push(5)],
 		['a slot with six people', (value) => (value.plan.peopleOverrides[0].people = 6)],
 		['a not cooking entry without a note', (value) => delete value.plan.notCooking[0].note],
+		['a cooking that does not say whether it was proposed', (value) => delete value.plan.cookings[0].proposed],
+		['no time limits', (value) => delete value.plan.timeLimits],
+		['a time limit of less than no minutes', (value) => (value.plan.timeLimits[0].minutes = -5)],
+		['a time limit of more minutes than a day has', (value) => (value.plan.timeLimits[0].minutes = 1441)],
+		['a time limit for an unknown meal type', (value) => (value.plan.timeLimits[0].mealType = 'svačina')],
+		['no time limits of single slots', (value) => delete value.plan.timeLimitOverrides],
+		['a slot limited to something that is not minutes', (value) => (value.plan.timeLimitOverrides[0].limit = 'short')],
 		['a tick without a name', (value) => delete value.ticks[0].name],
 		['a tick whose amount is text', (value) => (value.ticks[0].amount = '300')],
 		['an extra item without text', (value) => delete value.extras[0].text]
