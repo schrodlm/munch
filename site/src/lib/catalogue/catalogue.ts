@@ -22,6 +22,11 @@ type IngredientResult = { ok: true; ingredient: Ingredient } | { ok: false; mess
 
 const KNOWN_FIELDS = ['measure', 'unit', 'per', 'staple'];
 
+export function measureNamed(unit: unknown): Measure | undefined {
+	// find gives back the matching element with the type Measure, which the given value does not have.
+	return MEASURES.find((candidate) => candidate === unit);
+}
+
 export function convertsToMeasure(ingredient: Ingredient, unit: string): boolean {
 	return unit === ingredient.measure || ingredient.per.has(unit);
 }
@@ -100,8 +105,7 @@ function readIngredient(name: string, section: string, fields: unknown): Ingredi
 		}
 	}
 
-	// find gives back the matching element with the type Measure, which the written value does not have.
-	const measure = MEASURES.find((candidate) => candidate === fields.measure);
+	const measure = measureNamed(fields.measure);
 	if (measure === undefined) {
 		return invalid(`'measure' must be one of: ${MEASURES.join(', ')}`);
 	}

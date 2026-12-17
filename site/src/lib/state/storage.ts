@@ -1,3 +1,4 @@
+import type { SavedRecipe } from '../household/library';
 import {
 	MAX_DAYS,
 	MAX_PEOPLE,
@@ -13,6 +14,7 @@ import type { Tick } from '../shopping/list';
 
 // Raised whenever the saved shape changes; what an older version saved is then dropped, not misread.
 const VERSION = 1;
+const RECIPES_VERSION = 1;
 const WHOLE_NUMBER = /^\d+$/;
 
 // A line the household added to the shopping list by hand.
@@ -58,6 +60,34 @@ export function readSaved(text: string | null): Saved | undefined {
 		return undefined;
 	}
 	return { plan: value.plan, ticks: value.ticks, extras: value.extras };
+}
+
+export function writeSavedRecipes(recipes: SavedRecipe[]): string {
+	return JSON.stringify({ version: RECIPES_VERSION, recipes });
+}
+
+/** Reads what writeSavedRecipes wrote, and gives no recipes for anything else. */
+export function readSavedRecipes(text: string | null): SavedRecipe[] {
+	if (text === null) {
+		return [];
+	}
+	let value: unknown;
+	try {
+		value = JSON.parse(text);
+	} catch {
+		return [];
+	}
+	if (!isRecord(value) || value.version !== RECIPES_VERSION) {
+		return [];
+	}
+	if (!isListOf(value.recipes, isSavedRecipe) || !hasUniqueIds(value.recipes)) {
+		return [];
+	}
+	return value.recipes;
+}
+
+function isSavedRecipe(value: unknown): value is SavedRecipe {
+	return isRecord(value) && isId(value.id) && typeof value.text === 'string';
 }
 
 function isMealPlan(value: unknown): value is MealPlan {

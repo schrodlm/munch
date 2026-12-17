@@ -1,33 +1,49 @@
+import { buildLibrary, type Library, type SavedRecipe } from '../household/library';
 import { nextId } from '../id';
-import { emptyPlan } from '../plan/edit';
+import { emptyPlan, renameRecipe } from '../plan/edit';
 import type { MealPlan } from '../plan/plan';
+import { seed } from '../seed/seed';
 import type { ShoppingLine, Tick } from '../shopping/list';
 import { today } from '../text/dates';
-import { readSaved, writeSaved, type ExtraItem } from './storage';
+import {
+	readSaved,
+	readSavedRecipes,
+	writeSaved,
+	writeSavedRecipes,
+	type ExtraItem
+} from './storage';
 
 const STORAGE_KEY = 'munch';
+// Kept apart from the rest, so that a change of the saved shape of the plan does not lose a household its recipes.
+const RECIPES_KEY = 'munch-recipes';
 // Kept apart from the rest, so that a change of the saved shape does not make a visitor paste their token again.
 const TODOIST_TOKEN_KEY = 'munch-todoist-token';
 // Shown by nobody: pages wait for `loaded` before they show anything that depends on the plan.
 const NOT_LOADED_DATE = '1970-01-01';
 
-/** What the household made on this device: its meal plan and the state of its shopping list. It lives in the browser's storage. */
+/** What the household made on this device: its meal plan, the state of its shopping list and its own recipes. It lives in the browser's storage. */
 class AppState {
 	plan: MealPlan = $state(emptyPlan(NOT_LOADED_DATE));
 	ticks: Tick[] = $state([]);
 	extras: ExtraItem[] = $state([]);
 	todoistToken = $state('');
+	savedRecipes: SavedRecipe[] = $state([]);
+	// Every recipe and ingredient the household can use: the seed data and what it added itself.
+	readonly library: Library = $derived(buildLibrary(seed, this.savedRecipes));
 	// False while the page is built and until the browser's storage has been read.
 	loaded = $state(false);
 
 	load(): void {
 		let stored: string | null = null;
+		let storedRecipes: string | null = null;
 		try {
 			stored = localStorage.getItem(STORAGE_KEY);
+			storedRecipes = localStorage.getItem(RECIPES_KEY);
 			this.todoistToken = localStorage.getItem(TODOIST_TOKEN_KEY) ?? '';
 		} catch {
 			// A browser may refuse access to its storage; the site then works without remembering anything.
 		}
+		this.savedRecipes = readSavedRecipes(storedRecipes);
 		const saved = readSaved(stored);
 		if (saved === undefined) {
 			this.startNewPlan();
@@ -79,6 +95,45 @@ class AppState {
 		} catch {
 			// Storage refused: the token works until the page is closed.
 		}
+	}
+
+	/** Keeps the text as a new household recipe, or as the new text of the one with that id. Gives the recipe's id. */
+	saveRecipe(id: string | undefined, text: string): string {
+		if (id === undefined) {
+			const newId = nextId(this.savedRecipes);
+			this.savedRecipes.push({ id: newId, text });
+			this.storeRecipes();
+			return newId;
+		}
+		const before = this.plannedTitleOf(id);
+		this.savedRecipes = this.savedRecipes.map((each) => (each.id === id ? { id, text } : each));
+		const after = this.plannedTitleOf(id);
+		// The meal plan names its recipes by title, so a renamed recipe is renamed there too.
+		if (before !== undefined && after !== undefined && before !== after) {
+			renameRecipe(this.plan, before, after);
+		}
+		this.storeRecipes();
+		return id;
+	}
+
+	removeRecipe(id: string): void {
+		this.savedRecipes = this.savedRecipes.filter((each) => each.id !== id);
+		this.storeRecipes();
+	}
+
+	// Written only when a recipe changes, and not with every change of the plan: a second tab that knows
+	// an older set of recipes would otherwise write it back over a recipe saved since.
+	private storeRecipes(): void {
+		try {
+			localStorage.setItem(RECIPES_KEY, writeSavedRecipes(this.savedRecipes));
+		} catch {
+			// Storage refused or full: the recipe stays usable until the page is closed.
+		}
+	}
+
+	/** The title the household recipe can be planned under, or undefined while a problem stops that. */
+	private plannedTitleOf(id: string): string | undefined {
+		return this.library.household.find((each) => each.id === id)?.recipe?.title;
 	}
 
 	removeExtra(id: string): void {

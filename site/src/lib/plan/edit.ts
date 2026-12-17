@@ -38,6 +38,15 @@ export function addCooking(plan: MealPlan, recipe: string, slot: MealSlot): Cook
 	return cooking;
 }
 
+/** Points every cooking of one recipe at the title the recipe has now. */
+export function renameRecipe(plan: MealPlan, from: string, to: string): void {
+	for (const cooking of plan.cookings) {
+		if (cooking.recipe === from) {
+			cooking.recipe = to;
+		}
+	}
+}
+
 export function removeCooking(plan: MealPlan, id: string): void {
 	plan.cookings = plan.cookings.filter((cooking) => cooking.id !== id);
 }
