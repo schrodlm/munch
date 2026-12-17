@@ -1,3 +1,4 @@
+import type { Conflict } from '../allergens/allergens';
 import { SIDE_ROLE, type Recipe } from '../recipe/recipe';
 import { addCooking, removeProposed, setFeeds } from './edit';
 import {
@@ -20,11 +21,13 @@ type Random = () => number;
 
 /**
  * Gives every slot without a main recipe one that suits it, and gives back the slots it found nothing for.
+ * A recipe with a conflict, which is one the household should not cook for its allergens, is never proposed.
  * A slot that is not cooked for eats the rest of what was cooked for the same meal type before it, if that keeps long enough.
  */
 export function proposeCookings(
 	plan: MealPlan,
 	recipes: Map<string, Recipe>,
+	conflicts: Map<string, Conflict>,
 	random: Random
 ): MealSlot[] {
 	const unfilled: MealSlot[] = [];
@@ -33,8 +36,8 @@ export function proposeCookings(
 			continue;
 		}
 		const filled = hasTimeToCook(plan, slot)
-			? cookSomething(plan, recipes, slot, random)
-			: eatWhatWasCooked(plan, recipes, slot);
+			? cookSomething(plan, recipes, conflicts, slot, random)
+			: eatWhatWasCooked(plan, recipes, conflicts, slot);
 		if (!filled) {
 			unfilled.push(slot);
 		}
@@ -46,10 +49,11 @@ export function proposeCookings(
 export function proposeAgain(
 	plan: MealPlan,
 	recipes: Map<string, Recipe>,
+	conflicts: Map<string, Conflict>,
 	random: Random
 ): MealSlot[] {
 	removeProposed(plan);
-	return proposeCookings(plan, recipes, random);
+	return proposeCookings(plan, recipes, conflicts, random);
 }
 
 export function hasProposed(plan: MealPlan): boolean {
@@ -81,10 +85,11 @@ function isSide(recipes: Map<string, Recipe>, cooking: Cooking): boolean {
 function cookSomething(
 	plan: MealPlan,
 	recipes: Map<string, Recipe>,
+	conflicts: Map<string, Conflict>,
 	slot: MealSlot,
 	random: Random
 ): boolean {
-	const fitting = recipesFitting(plan, recipes, slot);
+	const fitting = recipesFitting(plan, recipes, conflicts, slot);
 	if (fitting.length === 0) {
 		return false;
 	}
@@ -103,7 +108,7 @@ function cookSomething(
 	const sides: Recipe[] = [];
 	for (const title of recipe.sides) {
 		const side = recipes.get(title);
-		if (side !== undefined) {
+		if (side !== undefined && !conflicts.has(title)) {
 			sides.push(side);
 		}
 	}
@@ -118,7 +123,12 @@ function cookSomething(
  * Lets the slot eat the rest of the latest earlier cooking of the same meal type, with the sides cooked
  * beside it. Says whether the main recipe keeps until then; a side that does not keep is left out.
  */
-function eatWhatWasCooked(plan: MealPlan, recipes: Map<string, Recipe>, slot: MealSlot): boolean {
+function eatWhatWasCooked(
+	plan: MealPlan,
+	recipes: Map<string, Recipe>,
+	conflicts: Map<string, Conflict>,
+	slot: MealSlot
+): boolean {
 	const source = latestCookedBefore(plan, recipes, slot);
 	if (source === undefined) {
 		return false;
@@ -128,6 +138,7 @@ function eatWhatWasCooked(plan: MealPlan, recipes: Map<string, Recipe>, slot: Me
 		return (
 			sameSlot(cookedFor(cooking), source) &&
 			recipe !== undefined &&
+			!conflicts.has(cooking.recipe) &&
 			keepsUntil(recipe, source.day, slot.day)
 		);
 	});
@@ -174,7 +185,12 @@ function lastDayToFeed(plan: MealPlan, recipes: Map<string, Recipe>, slot: MealS
 	return lastDay;
 }
 
-function recipesFitting(plan: MealPlan, recipes: Map<string, Recipe>, slot: MealSlot): Recipe[] {
+function recipesFitting(
+	plan: MealPlan,
+	recipes: Map<string, Recipe>,
+	conflicts: Map<string, Conflict>,
+	slot: MealSlot
+): Recipe[] {
 	const limit = timeLimitIn(plan, slot);
 	const planned = new Set(plan.cookings.map((cooking) => cooking.recipe));
 	return Array.from(recipes.values()).filter(
@@ -182,6 +198,7 @@ function recipesFitting(plan: MealPlan, recipes: Map<string, Recipe>, slot: Meal
 			recipe.role !== SIDE_ROLE &&
 			recipe.mealTypes.includes(slot.mealType) &&
 			!planned.has(recipe.title) &&
+			!conflicts.has(recipe.title) &&
 			fitsInto(recipe, limit)
 	);
 }

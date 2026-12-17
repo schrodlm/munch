@@ -20,12 +20,13 @@
 	import { app } from '#lib/state/app.svelte.ts';
 	import { wordedUnit } from '#lib/text/czech.ts';
 	import { recipePath } from './address.ts';
-	import { slotLabel } from './labels.ts';
+	import { conflictLabel, slotLabel } from './labels.ts';
 	import { slotHasSide } from './recipes.ts';
 
 	let { cooking, slot }: { cooking: Cooking; slot: MealSlot } = $props();
 
 	const recipe = $derived(app.library.recipes.get(cooking.recipe));
+	const conflict = $derived(app.conflicts.get(cooking.recipe));
 	const isLeftover = $derived(!sameSlot(cookedFor(cooking), slot));
 	const servings = $derived(servingsOf(app.plan, cooking));
 	const choices = $derived(recipe === undefined ? undefined : choicesOf(recipe));
@@ -47,6 +48,9 @@
 		<button onclick={() => removeCooking(app.plan, cooking.id)}>Odebrat</button>
 	{:else}
 		<a href={recipePath(app.library, recipe.title)}>{recipe.title}</a>
+		{#if conflict !== undefined}
+			<strong>{conflictLabel(conflict)}</strong>
+		{/if}
 		{#if isLeftover}
 			<small>zbytek z {slotLabel(app.plan, cookedFor(cooking))}</small>
 			<button onclick={() => setFeeds(cooking, slot, false)}>Nejíst zbytek</button>
