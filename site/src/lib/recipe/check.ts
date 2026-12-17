@@ -2,7 +2,7 @@ import { convertsToMeasure, type Ingredient } from '../catalogue/catalogue';
 import type { Problem } from '../problem';
 import { SIDE_ROLE, type IngredientOption, type Recipe } from './recipe';
 
-type PlacedOption = {
+export type PlacedOption = {
 	line: number;
 	option: IngredientOption;
 };
@@ -63,7 +63,7 @@ function problemOnLine(line: number, message: string): Problem {
 }
 
 /** Every ingredient option of the recipe, alternatives included, with the line of its step. */
-function ingredientOptions(recipe: Recipe): PlacedOption[] {
+export function ingredientOptions(recipe: Recipe): PlacedOption[] {
 	const placed: PlacedOption[] = [];
 	for (const step of recipe.steps) {
 		for (const piece of step.pieces) {
