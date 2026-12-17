@@ -20,6 +20,8 @@ export type Cooking = {
 	chosenAlternatives: Record<string, string>;
 	// Names of optional ingredients the household switched on.
 	optionalOn: string[];
+	// True for a cooking the app proposed, which a new proposal may replace. One the household added stays.
+	proposed: boolean;
 };
 
 export type PeopleOverride = {
@@ -32,6 +34,22 @@ export type NotCooking = {
 	note: string;
 };
 
+// How long the household wants to cook for every meal slot of one type at most. Zero minutes means
+// not at all: the slot eats what was cooked earlier. A meal type without a limit has no entry.
+export type TimeLimit = {
+	mealType: MealType;
+	minutes: number;
+};
+
+// Minutes, or no limit said outright where the meal type has one.
+export type SlotTimeLimit = number | 'unlimited';
+
+// The limit one slot has in place of its meal type's.
+export type TimeLimitOverride = {
+	slot: MealSlot;
+	limit: SlotTimeLimit;
+};
+
 export type MealPlan = {
 	// The first day as YYYY-MM-DD.
 	startDate: string;
@@ -40,6 +58,8 @@ export type MealPlan = {
 	mealTypes: MealType[];
 	peopleOverrides: PeopleOverride[];
 	notCooking: NotCooking[];
+	timeLimits: TimeLimit[];
+	timeLimitOverrides: TimeLimitOverride[];
 	cookings: Cooking[];
 };
 
@@ -109,6 +129,30 @@ export function notCookingNote(plan: MealPlan, slot: MealSlot): string | undefin
 
 export function isNotCooking(plan: MealPlan, slot: MealSlot): boolean {
 	return notCookingNote(plan, slot) !== undefined;
+}
+
+/** The most minutes of cooking for every meal slot of that type, or undefined when the plan sets no limit. */
+export function timeLimitOf(plan: MealPlan, mealType: MealType): number | undefined {
+	return plan.timeLimits.find((limit) => limit.mealType === mealType)?.minutes;
+}
+
+/** The limit the slot has of its own, or undefined when it follows its meal type's. */
+export function timeLimitOverrideIn(plan: MealPlan, slot: MealSlot): SlotTimeLimit | undefined {
+	return plan.timeLimitOverrides.find((entry) => sameSlot(entry.slot, slot))?.limit;
+}
+
+/** The most minutes of cooking for that slot, or undefined when nothing limits it. */
+export function timeLimitIn(plan: MealPlan, slot: MealSlot): number | undefined {
+	const own = timeLimitOverrideIn(plan, slot);
+	if (own === undefined) {
+		return timeLimitOf(plan, slot.mealType);
+	}
+	return own === 'unlimited' ? undefined : own;
+}
+
+/** A slot limited to no minutes is not cooked for. It is still eaten at home, from what was cooked before. */
+export function hasTimeToCook(plan: MealPlan, slot: MealSlot): boolean {
+	return timeLimitIn(plan, slot) !== 0;
 }
 
 export function peopleIn(plan: MealPlan, slot: MealSlot): number {

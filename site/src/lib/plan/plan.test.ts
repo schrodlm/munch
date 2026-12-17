@@ -28,13 +28,15 @@ function plan(changes: Partial<MealPlan>): MealPlan {
 		mealTypes: ['oběd', 'večeře'],
 		peopleOverrides: [],
 		notCooking: [],
+		timeLimits: [],
+		timeLimitOverrides: [],
 		cookings: [],
 		...changes
 	};
 }
 
 function cooking(feeds: MealSlot[]): Cooking {
-	return { id: 'a', recipe: 'Kari', feeds, chosenAlternatives: {}, optionalOn: [] };
+	return { id: 'a', recipe: 'Kari', feeds, chosenAlternatives: {}, optionalOn: [], proposed: false };
 }
 
 describe('peopleIn', () => {

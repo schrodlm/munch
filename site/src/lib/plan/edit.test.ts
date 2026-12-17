@@ -30,6 +30,8 @@ describe('emptyPlan', () => {
 			mealTypes: ['oběd', 'večeře'],
 			peopleOverrides: [],
 			notCooking: [],
+			timeLimits: [],
+			timeLimitOverrides: [],
 			cookings: []
 		});
 	});
