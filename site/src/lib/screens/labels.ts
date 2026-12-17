@@ -1,13 +1,11 @@
 import type { MealPlan, MealSlot } from '../plan/plan';
 import { scaleAmount } from '../recipe/lines';
 import type { IngredientOption } from '../recipe/recipe';
-import { openLines, type ShoppingLine, type ShoppingList, type Tick } from '../shopping/list';
+import { EXTRAS_HEADING, lineLabel, USUALLY_AT_HOME_HEADING } from '../shopping/labels';
+import { openLines, type ShoppingList, type Tick } from '../shopping/list';
 import type { ExtraItem } from '../state/storage';
 import { formatAmount } from '../text/czech';
 import { dayLabel } from '../text/dates';
-
-export const USUALLY_AT_HOME_HEADING = 'Typicky doma';
-export const EXTRAS_HEADING = 'Další';
 
 export function slotLabel(plan: MealPlan, slot: MealSlot): string {
 	return `${dayLabel(plan.startDate, slot.day)} – ${slot.mealType}`;
@@ -25,18 +23,6 @@ export function optionLabel(option: IngredientOption, factor: number): string {
 export function shownName(option: IngredientOption, opensStep: boolean): string {
 	const name = option.shown === undefined ? option.name : option.shown;
 	return opensStep ? name.charAt(0).toUpperCase() + name.slice(1) : name;
-}
-
-/** A line of the shopping list: "cibule 4 ks (asi 600 g)", "mrkev 330 g", or the name alone. */
-export function lineLabel(line: ShoppingLine): string {
-	const ingredient = line.ingredient;
-	if (line.amount === undefined) {
-		return ingredient.name;
-	}
-	if (line.pieces !== undefined) {
-		return `${ingredient.name} ${line.pieces} ks (asi ${line.amount} ${ingredient.measure})`;
-	}
-	return `${ingredient.name} ${line.amount} ${ingredient.measure}`;
 }
 
 /** The shopping list as plain text to copy: what is still to buy, section by section, without what is ticked off. */

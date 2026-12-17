@@ -1,12 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import {
-		EXTRAS_HEADING,
-		shoppingListText,
-		USUALLY_AT_HOME_HEADING
-	} from '#lib/screens/labels.ts';
+	import { shoppingListText } from '#lib/screens/labels.ts';
 	import ShoppingLineRow from '#lib/screens/ShoppingLineRow.svelte';
 	import { seed } from '#lib/seed/seed.ts';
+	import { EXTRAS_HEADING, USUALLY_AT_HOME_HEADING } from '#lib/shopping/labels.ts';
 	import { computeShoppingList, openLines, tickedLines } from '#lib/shopping/list.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 
