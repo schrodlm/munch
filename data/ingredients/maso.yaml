@@ -7,3 +7,5 @@ slanina:                {measure: g, unit: plátky, per: {plátky: 15}}
 sušená šunka:           {measure: g, unit: plátky, per: {plátky: 15}}
 kachní sádlo:           {measure: g, unit: lžíce, per: {lžíce: 13}}
 husí sádlo:             {measure: g, unit: lžíce, per: {lžíce: 13}}
+šunka:                  {measure: g, unit: g, per: {plátky: 20}}
+klobása:                {measure: g, unit: ks, per: {ks: 100}}

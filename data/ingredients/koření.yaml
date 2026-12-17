@@ -11,3 +11,4 @@ skořice:          {measure: g, unit: lžičky, per: {lžičky: 2.5}}
 garam masala:     {measure: g, unit: lžičky, per: {lžičky: 2}}
 muškátový oříšek: {measure: g, unit: špetka, per: {špetka: 0.3}}
 šafrán:           {measure: g, unit: špetka, per: {špetka: 0.1}}
+mletá sladká paprika: {measure: g, unit: lžičky, per: {lžičky: 2, lžíce: 6}}
