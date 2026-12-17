@@ -8,6 +8,8 @@ import {
 	notCookingNote,
 	slotsForLeftovers,
 	slotsOf,
+	timeLimitIn,
+	hasTimeToCook,
 	isNotCooking,
 	peopleIn,
 	servingsOf,
@@ -146,5 +148,34 @@ describe('notCookingNote', () => {
 
 		expect(notCookingNote(eatingOut, MONDAY_LUNCH)).toBe('restaurace');
 		expect(notCookingNote(eatingOut, MONDAY_DINNER)).toBeUndefined();
+	});
+});
+
+describe('timeLimitIn', () => {
+	const limited = plan({
+		timeLimits: [{ mealType: 'oběd', minutes: 30 }],
+		timeLimitOverrides: [
+			{ slot: TUESDAY_LUNCH, limit: 'unlimited' },
+			{ slot: MONDAY_DINNER, limit: 0 }
+		]
+	});
+
+	it('gives the limit of the meal type, and nothing for a meal type without one', () => {
+		expect(timeLimitIn(limited, MONDAY_LUNCH)).toBe(30);
+		expect(timeLimitIn(plan({}), MONDAY_LUNCH)).toBeUndefined();
+	});
+
+	it('gives the limit the slot has of its own before that of its meal type', () => {
+		expect(timeLimitIn(limited, TUESDAY_LUNCH)).toBeUndefined();
+		expect(timeLimitIn(limited, MONDAY_DINNER)).toBe(0);
+	});
+});
+
+describe('hasTimeToCook', () => {
+	it('is false only for a slot limited to no minutes', () => {
+		const limited = plan({ timeLimitOverrides: [{ slot: MONDAY_DINNER, limit: 0 }] });
+
+		expect(hasTimeToCook(limited, MONDAY_DINNER)).toBe(false);
+		expect(hasTimeToCook(limited, MONDAY_LUNCH)).toBe(true);
 	});
 });

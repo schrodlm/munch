@@ -4,6 +4,7 @@ import {
 	chooseAlternative,
 	emptyPlan,
 	removeCooking,
+	removeProposed,
 	renameRecipe,
 	setDays,
 	setFeeds,
@@ -13,6 +14,8 @@ import {
 	setOptional,
 	setPeople,
 	setPeopleIn,
+	setTimeLimit,
+	setTimeLimitIn,
 	wouldLoseCookings
 } from './edit';
 import type { MealSlot } from './plan';
@@ -200,5 +203,67 @@ describe('renameRecipe', () => {
 		renameRecipe(plan, 'Guláš', 'Segedín');
 
 		expect(plan.cookings.map((cooking) => cooking.recipe)).toEqual(['Segedín', 'Rýže', 'Segedín']);
+	});
+});
+
+describe('setTimeLimit', () => {
+	it('sets the minutes of a meal type, in place of what it had', () => {
+		const plan = emptyPlan('2026-12-21');
+
+		setTimeLimit(plan, 'oběd', 30);
+		setTimeLimit(plan, 'oběd', 60);
+
+		expect(plan.timeLimits).toEqual([{ mealType: 'oběd', minutes: 60 }]);
+	});
+
+	it('lifts the limit of a meal type when given no minutes', () => {
+		const plan = emptyPlan('2026-12-21');
+		setTimeLimit(plan, 'oběd', 30);
+
+		setTimeLimit(plan, 'oběd', undefined);
+
+		expect(plan.timeLimits).toEqual([]);
+	});
+});
+
+describe('setTimeLimitIn', () => {
+	it('gives a slot a limit of its own, in place of the one it had', () => {
+		const plan = emptyPlan('2026-12-21');
+
+		setTimeLimitIn(plan, LUNCH, 30);
+		setTimeLimitIn(plan, LUNCH, 'unlimited');
+
+		expect(plan.timeLimitOverrides).toEqual([{ slot: LUNCH, limit: 'unlimited' }]);
+	});
+
+	it('lets the slot follow its meal type again when given no limit', () => {
+		const plan = emptyPlan('2026-12-21');
+		setTimeLimitIn(plan, LUNCH, 0);
+
+		setTimeLimitIn(plan, LUNCH, undefined);
+
+		expect(plan.timeLimitOverrides).toEqual([]);
+	});
+
+	it('is dropped with its slot when the plan gets shorter', () => {
+		const plan = emptyPlan('2026-12-21');
+		setTimeLimitIn(plan, LUNCH, 30);
+		setTimeLimitIn(plan, { day: 2, mealType: 'oběd' }, 60);
+
+		setDays(plan, 2);
+
+		expect(plan.timeLimitOverrides).toEqual([{ slot: LUNCH, limit: 30 }]);
+	});
+});
+
+describe('removeProposed', () => {
+	it('takes out what was proposed and keeps what the household added', () => {
+		const plan = emptyPlan('2026-12-21');
+		addCooking(plan, 'Pečeně', LUNCH);
+		addCooking(plan, 'Rychlovka', DINNER).proposed = true;
+
+		removeProposed(plan);
+
+		expect(plan.cookings.map((cooking) => cooking.recipe)).toEqual(['Pečeně']);
 	});
 });
