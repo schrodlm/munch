@@ -6,6 +6,8 @@ import { today } from '../text/dates';
 import { readSaved, writeSaved, type ExtraItem } from './storage';
 
 const STORAGE_KEY = 'munch';
+// Kept apart from the rest, so that a change of the saved shape does not make a visitor paste their token again.
+const TODOIST_TOKEN_KEY = 'munch-todoist-token';
 // Shown by nobody: pages wait for `loaded` before they show anything that depends on the plan.
 const NOT_LOADED_DATE = '1970-01-01';
 
@@ -14,6 +16,7 @@ class AppState {
 	plan: MealPlan = $state(emptyPlan(NOT_LOADED_DATE));
 	ticks: Tick[] = $state([]);
 	extras: ExtraItem[] = $state([]);
+	todoistToken = $state('');
 	// False while the page is built and until the browser's storage has been read.
 	loaded = $state(false);
 
@@ -21,6 +24,7 @@ class AppState {
 		let stored: string | null = null;
 		try {
 			stored = localStorage.getItem(STORAGE_KEY);
+			this.todoistToken = localStorage.getItem(TODOIST_TOKEN_KEY) ?? '';
 		} catch {
 			// A browser may refuse access to its storage; the site then works without remembering anything.
 		}
@@ -61,6 +65,20 @@ class AppState {
 
 	addExtra(text: string): void {
 		this.extras.push({ id: nextId(this.extras), text, ticked: false });
+	}
+
+	/** Remembers the token on this device, or forgets it when given an empty one. */
+	setTodoistToken(token: string): void {
+		this.todoistToken = token;
+		try {
+			if (token === '') {
+				localStorage.removeItem(TODOIST_TOKEN_KEY);
+			} else {
+				localStorage.setItem(TODOIST_TOKEN_KEY, token);
+			}
+		} catch {
+			// Storage refused: the token works until the page is closed.
+		}
 	}
 
 	removeExtra(id: string): void {
