@@ -1,3 +1,4 @@
+import type { Conflict } from '../allergens/allergens';
 import type { MealPlan, MealSlot } from '../plan/plan';
 import { scaleAmount } from '../recipe/lines';
 import type { IngredientOption } from '../recipe/recipe';
@@ -6,6 +7,18 @@ import { dayLabel } from '../text/dates';
 
 export function slotLabel(plan: MealPlan, slot: MealSlot): string {
 	return `${dayLabel(plan.startDate, slot.day)} – ${slot.mealType}`;
+}
+
+/** What speaks against a recipe: "obsahuje: mléko, lepek; alergeny neznáme u: divoká rýže". */
+export function conflictLabel(conflict: Conflict): string {
+	const parts: string[] = [];
+	if (conflict.allergens.length > 0) {
+		parts.push(`obsahuje: ${conflict.allergens.join(', ')}`);
+	}
+	if (conflict.unknown.length > 0) {
+		parts.push(`alergeny neznáme u: ${conflict.unknown.join(', ')}`);
+	}
+	return parts.join('; ');
 }
 
 /** An ingredient option as a cook reads it: "2 ks cibule (nahrubo)", or "sůl" when it has no amount. */
