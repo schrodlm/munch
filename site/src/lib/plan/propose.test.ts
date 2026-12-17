@@ -113,6 +113,41 @@ describe('proposeCookings', () => {
 	});
 });
 
+describe('a recipe with a conflict', () => {
+	const conflicts = new Map<string, Conflict>([
+		['Rychlovka', { allergens: ['mléko'], unknown: [] }],
+		['Rýže', { allergens: [], unknown: ['divoká rýže'] }]
+	]);
+
+	it('is never proposed', () => {
+		const plan = lunches(2);
+
+		const unfilled = proposeCookings(plan, recipesOf(QUICK, SLOW), conflicts, first);
+
+		expect(placed(plan)).toEqual(['Pečeně 0']);
+		expect(unfilled).toEqual([lunch(1)]);
+	});
+
+	it('is not spread to a later slot as a leftover', () => {
+		const plan = lunches(2);
+		addCooking(plan, 'Rychlovka', lunch(0));
+		setTimeLimitIn(plan, lunch(1), 0);
+
+		const unfilled = proposeCookings(plan, recipesOf(QUICK), conflicts, first);
+
+		expect(placed(plan)).toEqual(['Rychlovka 0']);
+		expect(unfilled).toEqual([lunch(1)]);
+	});
+
+	it('is not added as a side either', () => {
+		const plan = lunches(1);
+
+		proposeCookings(plan, recipesOf(CURRY, RICE), conflicts, first);
+
+		expect(placed(plan)).toEqual(['Kari 0']);
+	});
+});
+
 describe('a slot with a time limit', () => {
 	it('gets only a recipe that takes no longer than the limit', () => {
 		const plan = lunches(1);
