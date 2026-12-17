@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { addCooking, emptyPlan, setNotCooking, setPeopleIn, setTimeLimit, setTimeLimitIn } from '../plan/edit';
-import { readSaved, readSavedRecipes, writeSaved, writeSavedRecipes, type Saved } from './storage';
+import {
+	readAvoidedAllergens,
+	readSaved,
+	readSavedRecipes,
+	writeAvoidedAllergens,
+	writeSaved,
+	writeSavedRecipes,
+	type Saved
+} from './storage';
 
 // What was saved, as loose JSON: the cases below break the typed shape on purpose.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -103,5 +111,24 @@ describe('readSavedRecipes', () => {
 		const twice = [recipes[0], recipes[0]];
 
 		expect(readSavedRecipes(JSON.stringify({ version: 1, recipes: twice }))).toEqual([]);
+	});
+});
+
+describe('readAvoidedAllergens', () => {
+	it('reads back what writeAvoidedAllergens wrote', () => {
+		expect(readAvoidedAllergens(writeAvoidedAllergens(['lepek', 'mléko']))).toEqual(['lepek', 'mléko']);
+	});
+
+	it('gives no allergens when nothing was saved or what was saved is not JSON', () => {
+		expect(readAvoidedAllergens(null)).toEqual([]);
+		expect(readAvoidedAllergens('{')).toEqual([]);
+	});
+
+	it('gives no allergens for another version', () => {
+		expect(readAvoidedAllergens('{"version":0,"allergens":["lepek"]}')).toEqual([]);
+	});
+
+	it('leaves out a name that is not an allergen and keeps the rest', () => {
+		expect(readAvoidedAllergens('{"version":1,"allergens":["lepek","laktóza"]}')).toEqual(['lepek']);
 	});
 });
