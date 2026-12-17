@@ -25,3 +25,5 @@ majoránka:         {measure: g, unit: lžíce, per: {lžíce: 2}}
 rukola:            {measure: g, unit: svazek, per: {svazek: 50}}
 koriandr:          {measure: g, unit: lžíce, per: {lžíce: 3}}
 kerblík:           {measure: g, unit: svazek, per: {svazek: 20}}
+mrkev:             {measure: g, unit: ks, per: {ks: 80}}
+hrášek:            {measure: g, unit: g}
