@@ -14,3 +14,7 @@ const recipeTexts: Record<string, string> = import.meta.glob('../../../../data/r
 export function loadSeedData(): SeedResult {
 	return buildSeedData(catalogueTexts, recipeTexts);
 }
+
+export function seedRecipeTexts(): string[] {
+	return Object.values(recipeTexts);
+}

@@ -1,7 +1,8 @@
+import { parseRecipe } from '../recipe/parse';
 import type { Recipe } from '../recipe/recipe';
 import { slugOf } from '../recipe/slug';
 import type { SeedData } from './build';
-import { loadSeedData } from './files';
+import { loadSeedData, seedRecipeTexts } from './files';
 
 function loadOrFail(): SeedData {
 	const result = loadSeedData();
@@ -24,4 +25,12 @@ export function recipeWithSlug(slug: string): Recipe | undefined {
 		}
 	}
 	return undefined;
+}
+
+/** The text a seed recipe was written as. The seed data keeps recipes read, so the texts are read again to find it. */
+export function recipeTextWithSlug(slug: string): string | undefined {
+	return seedRecipeTexts().find((text) => {
+		const result = parseRecipe(text);
+		return result.ok && slugOf(result.recipe.title) === slug;
+	});
 }

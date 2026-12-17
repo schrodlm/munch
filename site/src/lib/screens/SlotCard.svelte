@@ -7,7 +7,6 @@
 		peopleIn,
 		type MealSlot
 	} from '#lib/plan/plan.ts';
-	import { seed } from '#lib/seed/seed.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 	import CookingCard from './CookingCard.svelte';
 	import { recipesForSlot, sortedByTitle } from './recipes.ts';
@@ -16,7 +15,7 @@
 
 	const note = $derived(notCookingNote(app.plan, slot));
 	const cookings = $derived(cookingsIn(app.plan, slot));
-	const candidates = $derived(recipesForSlot(sortedByTitle(seed.recipes.values()), slot.mealType));
+	const candidates = $derived(recipesForSlot(sortedByTitle(app.library.recipes.values()), slot.mealType));
 
 	let toAdd = $state('');
 
