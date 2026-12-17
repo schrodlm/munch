@@ -1,15 +1,24 @@
 <script lang="ts">
-	import { addCooking, setNotCooking, setNote, setPeopleIn } from '#lib/plan/edit.ts';
+	import {
+		addCooking,
+		setNotCooking,
+		setNote,
+		setPeopleIn,
+		setTimeLimitIn
+	} from '#lib/plan/edit.ts';
 	import {
 		cookingsIn,
 		MAX_PEOPLE,
 		notCookingNote,
 		peopleIn,
+		timeLimitOf,
+		timeLimitOverrideIn,
 		type MealSlot
 	} from '#lib/plan/plan.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 	import CookingCard from './CookingCard.svelte';
 	import { recipesForSlot, sortedByTitle } from './recipes.ts';
+	import { pickedLimit, TIME_LIMIT_CHOICES, timeLimitLabel, UNLIMITED_LABEL } from './timeLimits.ts';
 
 	let { slot }: { slot: MealSlot } = $props();
 
@@ -71,6 +80,22 @@
 					value={peopleIn(app.plan, slot)}
 					onchange={(event) => changePeople(event.currentTarget)}
 				/>
+			</label>
+			<label>
+				čas na vaření
+				<select
+					value={String(timeLimitOverrideIn(app.plan, slot) ?? '')}
+					onchange={(event) =>
+						setTimeLimitIn(app.plan, slot, pickedLimit(event.currentTarget.value))}
+				>
+					<option value="">
+						podle jídelníčku ({timeLimitLabel(timeLimitOf(app.plan, slot.mealType))})
+					</option>
+					<option value="unlimited">{UNLIMITED_LABEL}</option>
+					{#each TIME_LIMIT_CHOICES as choice (choice.minutes)}
+						<option value={String(choice.minutes)}>{choice.label}</option>
+					{/each}
+				</select>
 			</label>
 		{/if}
 	</p>

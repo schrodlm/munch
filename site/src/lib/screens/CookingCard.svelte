@@ -51,7 +51,9 @@
 			<small>zbytek z {slotLabel(app.plan, cookedFor(cooking))}</small>
 			<button onclick={() => setFeeds(cooking, slot, false)}>Nejíst zbytek</button>
 		{:else}
-			<small>vaří se {servings} {wordedUnit('porce', servings)}</small>
+			<small>
+				vaří se {servings} {wordedUnit('porce', servings)}{#if cooking.proposed}, navrženo{/if}
+			</small>
 			<button onclick={() => removeCooking(app.plan, cooking.id)}>Odebrat</button>
 
 			{#if missesSide}

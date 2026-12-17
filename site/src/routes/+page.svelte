@@ -1,10 +1,25 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { mealPlanOutline } from '#lib/export/outline.ts';
-	import { setDays, setMealType, setPeople, wouldLoseCookings } from '#lib/plan/edit.ts';
-	import { coveredMealTypes, MAX_DAYS, MAX_PEOPLE } from '#lib/plan/plan.ts';
+	import {
+		setDays,
+		setMealType,
+		setPeople,
+		setTimeLimit,
+		wouldLoseCookings
+	} from '#lib/plan/edit.ts';
+	import {
+		coveredMealTypes,
+		MAX_DAYS,
+		MAX_PEOPLE,
+		timeLimitOf,
+		type MealSlot
+	} from '#lib/plan/plan.ts';
+	import { hasProposed, proposeAgain, proposeCookings, stillWithoutMain } from '#lib/plan/propose.ts';
 	import { MEAL_TYPES, type MealType } from '#lib/recipe/recipe.ts';
 	import { recipePath } from '#lib/screens/address.ts';
+	import { slotLabel } from '#lib/screens/labels.ts';
+	import { pickedMinutes, TIME_LIMIT_CHOICES, UNLIMITED_LABEL } from '#lib/screens/timeLimits.ts';
 	import ExportButtons from '#lib/screens/ExportButtons.svelte';
 	import SlotCard from '#lib/screens/SlotCard.svelte';
 	import { app } from '#lib/state/app.svelte.ts';
@@ -13,6 +28,10 @@
 	const LOSES_COOKINGS = 'Tím z jídelníčku zmizí recepty, které už v něm jsou. Pokračovat?';
 
 	const mealTypes = $derived(coveredMealTypes(app.plan));
+	// The slots the last proposal found no recipe for. Those filled or dropped since are no longer shown.
+	let unfilled = $state<MealSlot[]>([]);
+	const stillUnfilled = $derived(stillWithoutMain(app.plan, app.library.recipes, unfilled));
+
 	const outline = $derived(mealPlanOutline(app.plan, addressOf));
 
 	// The full address, as it is read outside this site.
@@ -48,6 +67,7 @@
 	function startNewPlan(): void {
 		if (confirm('Začít nový jídelníček? Ten současný i odškrtnutý nákup se smažou.')) {
 			app.startNewPlan();
+			unfilled = [];
 		}
 	}
 </script>
@@ -91,6 +111,43 @@
 				{mealType}
 			</label>
 		{/each}
+	</p>
+
+	<p>
+		Čas na vaření:
+		{#each mealTypes as mealType (mealType)}
+			<label>
+				{mealType}
+				<select
+					value={String(timeLimitOf(app.plan, mealType) ?? '')}
+					onchange={(event) =>
+						setTimeLimit(app.plan, mealType, pickedMinutes(event.currentTarget.value))}
+				>
+					<option value="">{UNLIMITED_LABEL}</option>
+					{#each TIME_LIMIT_CHOICES as choice (choice.minutes)}
+						<option value={String(choice.minutes)}>{choice.label}</option>
+					{/each}
+				</select>
+			</label>
+		{/each}
+	</p>
+
+	<p>
+		<button
+			onclick={() => (unfilled = proposeCookings(app.plan, app.library.recipes, Math.random))}
+		>
+			Navrhnout do prázdných jídel
+		</button>
+		{#if hasProposed(app.plan)}
+			<button onclick={() => (unfilled = proposeAgain(app.plan, app.library.recipes, Math.random))}>
+				Navrhnout znovu
+			</button>
+		{/if}
+		{#if stillUnfilled.length > 0}
+			Vhodný recept se nenašel pro: {stillUnfilled
+				.map((slot) => slotLabel(app.plan, slot))
+				.join(', ')}.
+		{/if}
 	</p>
 
 	<!-- Svelte counts from 0 to days - 1 when it is given an object with a length. -->
