@@ -2,6 +2,7 @@
 	import { MEAL_TYPES, type MealType } from '#lib/recipe/recipe.ts';
 	import { householdRecipeTitled } from '#lib/household/library.ts';
 	import { editorPath, recipePath } from '#lib/screens/address.ts';
+	import { conflictLabel } from '#lib/screens/labels.ts';
 	import { matchesSearch, sortedByTitle } from '#lib/screens/recipes.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 
@@ -34,12 +35,16 @@
 
 <ul>
 	{#each shown as recipe (recipe.title)}
+		{@const conflict = app.conflicts.get(recipe.title)}
 		<li>
 			<a href={recipePath(app.library, recipe.title)}>{recipe.title}</a>
 			<small>
 				{recipe.role}{#if recipe.timeMinutes !== undefined}, {recipe.timeMinutes} min{/if}{#if householdRecipeTitled(app.library, recipe.title) !== undefined},
 					náš recept{/if}
 			</small>
+			{#if conflict !== undefined}
+				<strong>{conflictLabel(conflict)}</strong>
+			{/if}
 		</li>
 	{:else}
 		<li>Nic neodpovídá.</li>

@@ -17,6 +17,7 @@
 	} from '#lib/plan/plan.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 	import CookingCard from './CookingCard.svelte';
+	import { conflictLabel } from './labels.ts';
 	import { recipesForSlot, sortedByTitle } from './recipes.ts';
 	import { pickedLimit, TIME_LIMIT_CHOICES, timeLimitLabel, UNLIMITED_LABEL } from './timeLimits.ts';
 
@@ -109,7 +110,10 @@
 			<select bind:value={toAdd} aria-label="Recept k přidání">
 				<option value="">Vyberte recept…</option>
 				{#each candidates as recipe (recipe.title)}
-					<option value={recipe.title}>{recipe.title}</option>
+					{@const conflict = app.conflicts.get(recipe.title)}
+					<option value={recipe.title}>
+						{conflict === undefined ? recipe.title : `${recipe.title} (${conflictLabel(conflict)})`}
+					</option>
 				{/each}
 			</select>
 			<button onclick={add} disabled={toAdd === ''}>Přidat</button>
