@@ -1,33 +1,33 @@
 cizrna:               {measure: g, unit: g}
-strouhanka:           {measure: g, unit: lžíce, per: {lžíce: 8}, staple: true}
+strouhanka:           {measure: g, unit: lžíce, per: {lžíce: 8}, staple: true, allergens: [lepek]}
 sambal:               {measure: g, unit: lžičky, per: {lžičky: 5}}
-hladká mouka:         {measure: g, unit: g, per: {lžíce: 10}, staple: true}
+hladká mouka:         {measure: g, unit: g, per: {lžíce: 10}, staple: true, allergens: [lepek]}
 cukr:                 {measure: g, unit: lžičky, per: {lžičky: 5, špetka: 0.5}, staple: true}
 kukuřičný škrob:      {measure: g, unit: lžíce, per: {lžíce: 10}}
-kypřicí prášek:       {measure: g, unit: lžičky, per: {lžičky: 4}}
+kypřicí prášek:       {measure: g, unit: lžičky, per: {lžičky: 4}, allergens: [lepek]}
 jedlá soda:           {measure: g, unit: lžičky, per: {lžičky: 5}}
 rýže:                 {measure: g, unit: g}
-kešu ořechy:          {measure: g, unit: g}
-vlašské ořechy:       {measure: g, unit: g}
+kešu ořechy:          {measure: g, unit: g, allergens: [skořápkové plody]}
+vlašské ořechy:       {measure: g, unit: g, allergens: [skořápkové plody]}
 slunečnicová semínka: {measure: g, unit: g}
-sušené meruňky:       {measure: g, unit: g}
-ovesné vločky:        {measure: g, unit: g}
-kuřecí bujón:         {measure: ks, unit: kostky, per: {kostky: 1}}
-hovězí vývar:         {measure: ml, unit: ml}
-kuřecí vývar:         {measure: ml, unit: ml}
-zeleninový vývar:     {measure: ml, unit: ml}
+sušené meruňky:       {measure: g, unit: g, allergens: [oxid siřičitý]}
+ovesné vločky:        {measure: g, unit: g, allergens: [lepek]}
+kuřecí bujón:         {measure: ks, unit: kostky, per: {kostky: 1}, allergens: [celer]}
+hovězí vývar:         {measure: ml, unit: ml, allergens: [celer]}
+kuřecí vývar:         {measure: ml, unit: ml, allergens: [celer]}
+zeleninový vývar:     {measure: ml, unit: ml, allergens: [celer]}
 kulatozrnná rýže:     {measure: g, unit: g}
 rýže arborio:         {measure: g, unit: g}
 sušené hříbky:        {measure: g, unit: g}
 sušené švestky:       {measure: g, unit: g}
-sušené mirabelky:     {measure: g, unit: g}
-sójová omáčka:        {measure: ml, unit: lžíce, per: {lžíce: 15}}
-sezamový olej:        {measure: ml, unit: lžičky, per: {lžičky: 5}}
+sušené mirabelky:     {measure: g, unit: g, allergens: [oxid siřičitý]}
+sójová omáčka:        {measure: ml, unit: lžíce, per: {lžíce: 15}, allergens: [sója, lepek]}
+sezamový olej:        {measure: ml, unit: lžičky, per: {lžičky: 5}, allergens: [sezam]}
 citronová šťáva:      {measure: ml, unit: lžíce, per: {lžíce: 15}}
 rostlinný olej:       {measure: ml, unit: lžíce, per: {lžíce: 15}, staple: true}
 olivový olej:         {measure: ml, unit: lžíce, per: {lžíce: 15}, staple: true}
 džem:                 {measure: g, unit: g}
-těstoviny:            {measure: g, unit: g}
-špagety:              {measure: g, unit: g}
+těstoviny:            {measure: g, unit: g, allergens: [lepek, vejce]}
+špagety:              {measure: g, unit: g, allergens: [lepek, vejce]}
 čočka:                {measure: g, unit: g}
 ocet:                 {measure: ml, unit: lžíce, per: {lžíce: 15}, staple: true}

@@ -1,2 +1,2 @@
 tmavý rum:       {measure: ml, unit: lžíce, per: {lžíce: 15}}
-suché bílé víno: {measure: ml, unit: ml}
+suché bílé víno: {measure: ml, unit: ml, allergens: [oxid siřičitý]}
