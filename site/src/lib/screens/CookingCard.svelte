@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import {
 		addCooking,
 		chooseAlternative,
@@ -18,21 +17,20 @@
 		type MealSlot
 	} from '#lib/plan/plan.ts';
 	import { choicesOf } from '#lib/recipe/lines.ts';
-	import { slugOf } from '#lib/recipe/slug.ts';
-	import { seed } from '#lib/seed/seed.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 	import { wordedUnit } from '#lib/text/czech.ts';
+	import { recipePath } from './address.ts';
 	import { slotLabel } from './labels.ts';
 	import { slotHasSide } from './recipes.ts';
 
 	let { cooking, slot }: { cooking: Cooking; slot: MealSlot } = $props();
 
-	const recipe = $derived(seed.recipes.get(cooking.recipe));
+	const recipe = $derived(app.library.recipes.get(cooking.recipe));
 	const isLeftover = $derived(!sameSlot(cookedFor(cooking), slot));
 	const servings = $derived(servingsOf(app.plan, cooking));
 	const choices = $derived(recipe === undefined ? undefined : choicesOf(recipe));
 	const missesSide = $derived(
-		recipe !== undefined && recipe.needsSide && !slotHasSide(app.plan, slot, seed.recipes)
+		recipe !== undefined && recipe.needsSide && !slotHasSide(app.plan, slot, app.library.recipes)
 	);
 	const laterSlots = $derived(
 		slotsForLeftovers(app.plan, cooking, recipe?.keepsForDays ?? DEFAULT_KEEPS_FOR_DAYS)
@@ -48,7 +46,7 @@
 		<span>{cooking.recipe} (recept už neexistuje)</span>
 		<button onclick={() => removeCooking(app.plan, cooking.id)}>Odebrat</button>
 	{:else}
-		<a href={resolve('/recepty/[slug]', { slug: slugOf(recipe.title) })}>{recipe.title}</a>
+		<a href={recipePath(app.library, recipe.title)}>{recipe.title}</a>
 		{#if isLeftover}
 			<small>zbytek z {slotLabel(app.plan, cookedFor(cooking))}</small>
 			<button onclick={() => setFeeds(cooking, slot, false)}>Nejíst zbytek</button>

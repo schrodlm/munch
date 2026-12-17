@@ -4,9 +4,9 @@
 	import { slotsOf } from '#lib/plan/plan.ts';
 	import { ingredientLines } from '#lib/recipe/lines.ts';
 	import type { Recipe } from '#lib/recipe/recipe.ts';
-	import { slugOf } from '#lib/recipe/slug.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 	import { formatAmount, wordedUnit } from '#lib/text/czech.ts';
+	import { recipePath } from './address.ts';
 	import { optionLabel, shownName, slotLabel } from './labels.ts';
 
 	const MAX_SERVINGS = 20;
@@ -104,7 +104,7 @@
 					<em> nebo </em>
 				{/if}
 				{#if option.target === 'recipe'}
-					<a href={resolve('/recepty/[slug]', { slug: slugOf(option.name) })}>{optionLabel(option, factor)}</a>
+					<a href={recipePath(app.library, option.name)}>{optionLabel(option, factor)}</a>
 				{:else}
 					{optionLabel(option, factor)}
 				{/if}
@@ -140,7 +140,7 @@
 		{#each recipe.sides as side, index (side)}
 			{#if index > 0},
 			{/if}
-			<a href={resolve('/recepty/[slug]', { slug: slugOf(side) })}>{side}</a>
+			<a href={recipePath(app.library, side)}>{side}</a>
 		{/each}
 	</p>
 {/if}

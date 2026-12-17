@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import { MEAL_TYPES, type MealType } from '#lib/recipe/recipe.ts';
-	import { slugOf } from '#lib/recipe/slug.ts';
+	import { householdRecipeTitled } from '#lib/household/library.ts';
+	import { editorPath, recipePath } from '#lib/screens/address.ts';
 	import { matchesSearch, sortedByTitle } from '#lib/screens/recipes.ts';
-	import { seed } from '#lib/seed/seed.ts';
+	import { app } from '#lib/state/app.svelte.ts';
 
-	const recipes = sortedByTitle(seed.recipes.values());
+	const recipes = $derived(sortedByTitle(app.library.recipes.values()));
+	const unfinished = $derived(app.library.household.filter((each) => each.recipe === undefined));
 
 	let search = $state('');
 	// No meal type picked means any.
@@ -15,6 +16,8 @@
 </script>
 
 <h1>Recepty</h1>
+
+<p><a href={editorPath(undefined)}>Přidat náš recept</a></p>
 
 <p>
 	<label>Hledat <input type="search" bind:value={search} /></label>
@@ -32,12 +35,23 @@
 <ul>
 	{#each shown as recipe (recipe.title)}
 		<li>
-			<a href={resolve('/recepty/[slug]', { slug: slugOf(recipe.title) })}>{recipe.title}</a>
+			<a href={recipePath(app.library, recipe.title)}>{recipe.title}</a>
 			<small>
-				{recipe.role}{#if recipe.timeMinutes !== undefined}, {recipe.timeMinutes} min{/if}
+				{recipe.role}{#if recipe.timeMinutes !== undefined}, {recipe.timeMinutes} min{/if}{#if householdRecipeTitled(app.library, recipe.title) !== undefined},
+					náš recept{/if}
 			</small>
 		</li>
 	{:else}
 		<li>Nic neodpovídá.</li>
 	{/each}
 </ul>
+
+{#if unfinished.length > 0}
+	<h2>Rozpracované</h2>
+	<p>Tyto naše recepty mají chyby, a proto je zatím nejde naplánovat.</p>
+	<ul>
+		{#each unfinished as each (each.id)}
+			<li><a href={editorPath(each.id)}>{each.title ?? 'Recept bez názvu'}</a></li>
+		{/each}
+	</ul>
+{/if}

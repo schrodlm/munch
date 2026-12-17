@@ -3,13 +3,12 @@
 	import { shoppingOutline } from '#lib/export/outline.ts';
 	import ExportButtons from '#lib/screens/ExportButtons.svelte';
 	import ShoppingLineRow from '#lib/screens/ShoppingLineRow.svelte';
-	import { seed } from '#lib/seed/seed.ts';
 	import { EXTRAS_HEADING, USUALLY_AT_HOME_HEADING } from '#lib/shopping/labels.ts';
 	import { computeShoppingList, openLines, tickedLines } from '#lib/shopping/list.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 
 	// Nothing of the list is stored: it is computed from the meal plan every time the plan changes.
-	const list = $derived(computeShoppingList(app.plan, seed));
+	const list = $derived(computeShoppingList(app.plan, app.library));
 	const openSections = $derived(
 		list.sections
 			.map((section) => ({ section: section.section, lines: openLines(section.lines, app.ticks) }))
