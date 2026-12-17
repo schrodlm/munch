@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyPlan } from '../plan/edit';
 import type { IngredientOption } from '../recipe/recipe';
-import { optionLabel, shownName, slotLabel } from './labels';
+import { conflictLabel, optionLabel, shownName, slotLabel } from './labels';
 
 describe('slotLabel', () => {
 	it('names the day and the meal type of a slot', () => {
@@ -42,5 +42,17 @@ describe('shownName', () => {
 
 	it('starts with a capital letter when the ingredient opens a step', () => {
 		expect(shownName(onion, true)).toBe('Cibuli');
+	});
+});
+
+describe('conflictLabel', () => {
+	it('names the allergens, then the ingredients nothing is known about', () => {
+		expect(conflictLabel({ allergens: ['mléko', 'lepek'], unknown: [] })).toBe('obsahuje: mléko, lepek');
+		expect(conflictLabel({ allergens: ['mléko'], unknown: ['divoká rýže'] })).toBe(
+			'obsahuje: mléko; alergeny neznáme u: divoká rýže'
+		);
+		expect(conflictLabel({ allergens: [], unknown: ['divoká rýže'] })).toBe(
+			'alergeny neznáme u: divoká rýže'
+		);
 	});
 });
