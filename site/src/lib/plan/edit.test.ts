@@ -4,6 +4,7 @@ import {
 	chooseAlternative,
 	emptyPlan,
 	removeCooking,
+	renameRecipe,
 	setDays,
 	setFeeds,
 	setMealType,
@@ -184,5 +185,18 @@ describe('days and meal types', () => {
 		expect(wouldLoseCookings(plan, 3, ['oběd', 'večeře'])).toBe(false);
 		expect(wouldLoseCookings(plan, 2, ['oběd', 'večeře'])).toBe(true);
 		expect(wouldLoseCookings(plan, 3, ['večeře'])).toBe(true);
+	});
+});
+
+describe('renameRecipe', () => {
+	it('renames the recipe in its cookings and leaves the other cookings alone', () => {
+		const plan = emptyPlan('2026-12-21');
+		addCooking(plan, 'Guláš', LUNCH);
+		addCooking(plan, 'Rýže', LUNCH);
+		addCooking(plan, 'Guláš', DINNER);
+
+		renameRecipe(plan, 'Guláš', 'Segedín');
+
+		expect(plan.cookings.map((cooking) => cooking.recipe)).toEqual(['Segedín', 'Rýže', 'Segedín']);
 	});
 });
