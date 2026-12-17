@@ -1,11 +1,11 @@
-vejce:              {measure: ks, unit: ks}
-mléko:              {measure: ml, unit: ml}
-máslo:              {measure: g, unit: g, per: {lžíce: 15}}
-přepuštěné máslo:   {measure: g, unit: lžíce, per: {lžíce: 15}}
-crème fraîche:      {measure: g, unit: g}
-zakysaná smetana:   {measure: g, unit: g, per: {lžíce: 20}}
-tofu:               {measure: g, unit: g}
-parmazán:           {measure: g, unit: g}
-smetana ke šlehání: {measure: ml, unit: ml}
+vejce:              {measure: ks, unit: ks, allergens: [vejce]}
+mléko:              {measure: ml, unit: ml, allergens: [mléko]}
+máslo:              {measure: g, unit: g, per: {lžíce: 15}, allergens: [mléko]}
+přepuštěné máslo:   {measure: g, unit: lžíce, per: {lžíce: 15}, allergens: [mléko]}
+crème fraîche:      {measure: g, unit: g, allergens: [mléko]}
+zakysaná smetana:   {measure: g, unit: g, per: {lžíce: 20}, allergens: [mléko]}
+tofu:               {measure: g, unit: g, allergens: [sója]}
+parmazán:           {measure: g, unit: g, allergens: [mléko]}
+smetana ke šlehání: {measure: ml, unit: ml, allergens: [mléko]}
 čerstvé droždí:     {measure: g, unit: g}
-eidam:              {measure: g, unit: g}
+eidam:              {measure: g, unit: g, allergens: [mléko]}

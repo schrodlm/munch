@@ -6,7 +6,7 @@ mleté chilli:     {measure: g, unit: lžičky, per: {lžičky: 2}}
 oregano:          {measure: g, unit: lžičky, per: {lžičky: 1}}
 bobkový list:     {measure: g, unit: ks, per: {ks: 0.2}}
 kurkuma:          {measure: g, unit: lžičky, per: {lžičky: 3}}
-kari koření:      {measure: g, unit: lžičky, per: {lžičky: 2}}
+kari koření:      {measure: g, unit: lžičky, per: {lžičky: 2}, allergens: [hořčice, celer]}
 skořice:          {measure: g, unit: lžičky, per: {lžičky: 2.5}}
 garam masala:     {measure: g, unit: lžičky, per: {lžičky: 2}}
 muškátový oříšek: {measure: g, unit: špetka, per: {špetka: 0.3}}

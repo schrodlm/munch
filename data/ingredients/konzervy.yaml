@@ -1,5 +1,5 @@
 hnědé fazole v konzervě:    {measure: g, unit: g}
-šproty v konzervě:          {measure: g, unit: g}
+šproty v konzervě:          {measure: g, unit: g, allergens: [ryby]}
 loupaná rajčata v konzervě: {measure: g, unit: g}
 červené fazole v konzervě:  {measure: g, unit: g}
 kukuřice v konzervě:        {measure: g, unit: g}
