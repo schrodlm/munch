@@ -3,7 +3,7 @@ import type { Ingredient } from '../catalogue/catalogue';
 import { nameQuery, suggestions } from './completion';
 
 function ingredient(name: string, per: Record<string, number>): Ingredient {
-	return { name, section: 'zelenina', measure: 'g', unit: 'g', per: new Map(Object.entries(per)), staple: false };
+	return { name, section: 'zelenina', measure: 'g', unit: 'g', per: new Map(Object.entries(per)), staple: false, allergens: [] };
 }
 
 const INGREDIENTS = [ingredient('macesy', { ks: 30 }), ingredient('česnek', { stroužky: 5 }), ingredient('cibule', {})];

@@ -24,7 +24,8 @@ const onion: Ingredient = {
 	measure: 'g',
 	unit: 'ks',
 	per: new Map([['ks', 150]]),
-	staple: false
+	staple: false,
+	allergens: []
 };
 const salt: Ingredient = {
 	name: 'sůl',
@@ -32,7 +33,8 @@ const salt: Ingredient = {
 	measure: 'g',
 	unit: 'g',
 	per: new Map(),
-	staple: true
+	staple: true,
+	allergens: []
 };
 const catalogue = new Map([
 	[onion.name, onion],

@@ -106,7 +106,8 @@ function withStandIns(
 			measure,
 			unit: measure,
 			per: new Map(),
-			staple: false
+			staple: false,
+			allergens: []
 		});
 	}
 	return catalogue;
