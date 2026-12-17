@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addCooking, emptyPlan, setNotCooking, setPeopleIn } from '../plan/edit';
-import { readSaved, writeSaved, type Saved } from './storage';
+import { readSaved, readSavedRecipes, writeSaved, writeSavedRecipes, type Saved } from './storage';
 
 // What was saved, as loose JSON: the cases below break the typed shape on purpose.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -63,5 +63,36 @@ describe('readSaved', () => {
 		['an extra item without text', (value) => delete value.extras[0].text]
 	])('gives nothing for saved data with %s', (_what, change) => {
 		expect(readSaved(changed(change))).toBeUndefined();
+	});
+});
+
+describe('readSavedRecipes', () => {
+	const recipes = [
+		{ id: '1', text: '---\ntitle: Guláš\n---\n' },
+		{ id: '3', text: 'not a recipe yet' }
+	];
+
+	it('reads back what writeSavedRecipes wrote, whatever the texts hold', () => {
+		expect(readSavedRecipes(writeSavedRecipes(recipes))).toEqual(recipes);
+	});
+
+	it('gives no recipes when nothing was saved or what was saved is not JSON', () => {
+		expect(readSavedRecipes(null)).toEqual([]);
+		expect(readSavedRecipes('{"version": 1, "recipes": [')).toEqual([]);
+	});
+
+	it('gives no recipes for another version', () => {
+		expect(readSavedRecipes(JSON.stringify({ version: 2, recipes }))).toEqual([]);
+	});
+
+	it('gives no recipes when one of them lacks its text or its id is not a whole number', () => {
+		expect(readSavedRecipes(JSON.stringify({ version: 1, recipes: [{ id: '1' }] }))).toEqual([]);
+		expect(readSavedRecipes(JSON.stringify({ version: 1, recipes: [{ id: 'a', text: '' }] }))).toEqual([]);
+	});
+
+	it('gives no recipes when two of them share an id', () => {
+		const twice = [recipes[0], recipes[0]];
+
+		expect(readSavedRecipes(JSON.stringify({ version: 1, recipes: twice }))).toEqual([]);
 	});
 });
