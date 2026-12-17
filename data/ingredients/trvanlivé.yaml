@@ -27,3 +27,7 @@ citronová šťáva:      {measure: ml, unit: lžíce, per: {lžíce: 15}}
 rostlinný olej:       {measure: ml, unit: lžíce, per: {lžíce: 15}, staple: true}
 olivový olej:         {measure: ml, unit: lžíce, per: {lžíce: 15}, staple: true}
 džem:                 {measure: g, unit: g}
+těstoviny:            {measure: g, unit: g}
+špagety:              {measure: g, unit: g}
+čočka:                {measure: g, unit: g}
+ocet:                 {measure: ml, unit: lžíce, per: {lžíce: 15}, staple: true}
