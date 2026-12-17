@@ -1,5 +1,6 @@
 import { isMap, isNode, isScalar, LineCounter, parseDocument } from 'yaml';
 import type { Problem } from '../problem';
+import { isRecord } from '../record';
 import { reportYamlErrors } from '../yaml-problems';
 
 const MEASURES = ['g', 'ml', 'ks'] as const;
@@ -133,8 +134,4 @@ function readIngredient(name: string, section: string, fields: unknown): Ingredi
 		return invalid(`'per' must say how much one '${unit}' is in ${measure}`);
 	}
 	return { ok: true, ingredient };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

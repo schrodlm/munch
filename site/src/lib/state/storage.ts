@@ -8,6 +8,7 @@ import {
 	type PeopleOverride
 } from '../plan/plan';
 import { MEAL_TYPES, type MealType } from '../recipe/recipe';
+import { isRecord } from '../record';
 import type { Tick } from '../shopping/list';
 
 // Raised whenever the saved shape changes; what an older version saved is then dropped, not misread.
@@ -139,8 +140,4 @@ function isListOf<Item>(value: unknown, isItem: (item: unknown) => item is Item)
 
 function isWholeBetween(value: unknown, lowest: number, highest: number): boolean {
 	return typeof value === 'number' && Number.isInteger(value) && value >= lowest && value <= highest;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
