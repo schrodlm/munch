@@ -138,7 +138,8 @@ describe('an ingredient the catalogue lacks', () => {
 			measure: 'g',
 			unit: 'g',
 			per: new Map(),
-			staple: false
+			staple: false,
+			allergens: []
 		});
 		expect(built.household[0].problems).toEqual([]);
 		expect(built.household[0].notes).toEqual([

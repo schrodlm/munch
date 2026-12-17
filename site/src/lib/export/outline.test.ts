@@ -12,7 +12,8 @@ function line(name: string, amount: number | undefined, pieces: number | undefin
 		measure: 'g',
 		unit: 'g',
 		per: new Map(),
-		staple: false
+		staple: false,
+		allergens: []
 	};
 	return { ingredient, amount, pieces, sources: [] };
 }
