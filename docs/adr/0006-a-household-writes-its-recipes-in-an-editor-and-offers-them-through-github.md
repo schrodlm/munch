@@ -20,7 +20,7 @@ I chose the filled-in GitHub page because the site is static and this is the sim
 
 ## Choices made for me while it was built
 
-Claude made these without asking. Each one waits for me to confirm or change it.
+Claude made these without asking. I confirmed them on 17 December 2026.
 
 - **A household recipe is kept as its text**, under a key of its own in the browser's storage, and read with the same parser every time the app starts. Rejected: storing the parsed recipe, which would go stale when the parser changes.
 - **A text with problems can still be saved**, so that unfinished work is not lost. It is listed as unfinished and cannot be planned until the problems are gone.
